@@ -77,9 +77,8 @@ def main():
     version = args.version or version_info["full"]
     build_time = args.build_time or version_info["build_time"]
 
-    # 1. Clean / create destination directories. Removing the whole prior tree
-    # is essential when a runtime drops assets (for example the retired Lua layer),
-    # otherwise AppCache would silently keep packaging stale files.
+    # 1. 清空并重建目标目录。运行时如果砍掉了资源（比如已经下线的 Lua 层），
+    # 必须把旧目录整棵删掉，否则 AppCache 会悄悄把过时文件一起打进去。
     if os.path.isdir(output_dir):
         shutil.rmtree(output_dir)
     os.makedirs(os.path.join(output_dir, "src"), exist_ok=True)
@@ -88,7 +87,7 @@ def main():
     os.makedirs(os.path.join(output_dir, "payloads"), exist_ok=True)
     os.makedirs(os.path.join(output_dir, "vendor", "wobkot"), exist_ok=True)
 
-    # 2. Copy modular engine files from remote-loader
+    # 2. 从 remote-loader 拷模块化引擎文件
     copy_tree(os.path.join(loader_dir, "src"), os.path.join(output_dir, "src"))
     copy_tree(os.path.join(loader_dir, "offsets"), os.path.join(output_dir, "offsets"))
     copy_tree(os.path.join(loader_dir, "shared"), os.path.join(output_dir, "shared"))
@@ -109,7 +108,7 @@ def main():
         if os.path.isfile(retired):
             os.unlink(retired)
 
-    # 3. Copy shared binaries
+    # 3. 拷共享二进制
     if args.elfldr_bin and os.path.exists(args.elfldr_bin):
         for name in os.listdir(os.path.join(output_dir, "shared")):
             if name.startswith("elfldr-ps5") and name.endswith(".elf"):
@@ -119,18 +118,18 @@ def main():
     if args.payload_bin and os.path.exists(args.payload_bin):
         shutil.copy2(args.payload_bin, os.path.join(output_dir, args.payload_name))
 
-    # 4. Copy payloads
+    # 4. 拷 payload
     relapse_src = os.path.join(loader_dir, "payloads", "relapse.js")
     shutil.copy2(relapse_src, os.path.join(output_dir, "payloads", "relapse.js"))
 
     shutil.copy2(os.path.join(repo_root, "payloads", "autoload.js"), os.path.join(output_dir, "payloads", "autoload.js"))
     shutil.copy2(os.path.join(repo_root, "payloads", "autoloader.js"), os.path.join(output_dir, "payloads", "autoloader.js"))
 
-    # 5. Copy frontend appearance
+    # 5. 拷前端外观资源
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "style.css"), os.path.join(output_dir, "style.css"))
     shutil.copy2(os.path.join(repo_root, "frontend", "autoloader", "app.js"), os.path.join(output_dir, "app.js"))
 
-    # 6. Generate index.html from template
+    # 6. 由模板生成 index.html
     template_path = os.path.join(repo_root, "frontend", "autoloader", "index.html")
     with open(template_path, "r", encoding="utf-8") as f:
         html = f.read()

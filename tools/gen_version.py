@@ -20,9 +20,9 @@ precedence over the build type (e.g. CUSTOM_VERSION=cache-test -> 0.0.1-cache-te
 The custom suffix is also shown in the PS5 homescreen app title.
 
 Usage:
-    gen_version.py                 # (re)generate version header and app metadata
-    gen_version.py --print         # print the full version string
-    gen_version.py --page-config PATH  # emit standalone UI build information
+    gen_version.py                 # （重新）生成版本头与应用元数据
+    gen_version.py --print         # 打印完整版本串
+    gen_version.py --page-config PATH  # 输出 standalone 界面用的构建信息
 """
 
 import datetime
@@ -152,8 +152,8 @@ def main(argv=None):
 
     write_if_changed(HEADER, header_text(info).encode("utf-8"))
 
-    # PS5 homescreen app metadata — title gets the base version (or the full
-    # custom version) so the app label reflects what was built.
+    # PS5 主屏幕应用的元数据 —— 标题带基础版本号（或完整的自定义版本），
+    # 这样应用名字就能反映实际构建的是哪一版。
     with open(PARAM_TEMPLATE, "rb") as f:
         param = f.read()
     write_if_changed(

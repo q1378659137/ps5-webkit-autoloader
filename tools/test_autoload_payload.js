@@ -1,6 +1,6 @@
-// Local checks for the final payload: stage the ELF and hand it to elfldr.
-// The selected exploit starts elfldr directly, so this payload does not require a
-// separately published api.krw handle.
+// 对最后一段 payload 的本地检查：把 ELF 暂存好交给 elfldr。
+// 选中的漏洞利用会直接把 elfldr 起来，所以这段 payload 不需要
+// 另外发布的 api.krw 句柄。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -37,7 +37,7 @@ async function run(options = {}) {
       if (n === 0x62) {
         connections++;
         assert.deepEqual(Array.from({ length: 8 }, (_, i) => memory.get(b.low + i)), [16, 2, 0x23, 0x3d, 127, 0, 0, 1]);
-        // The exploit brings elfldr up; options.loaderFails makes it never listen.
+        // 漏洞利用会把 elfldr 起起来；options.loaderFails 让它永远不监听。
         return pointer(options.loaderFails ? -1 : 0);
       }
       if (n === 6) { closed++; return pointer(0); }
@@ -72,7 +72,7 @@ async function run(options = {}) {
 }
 
 (async () => {
-  // The happy path: the whole ELF arrives intact.
+  // 正常路径：整个 ELF 完整到达。
   const ok = await run();
   assert.ifError(ok.error);
   assert.deepEqual(ok.sent, [...ok.bytes]);
@@ -81,13 +81,13 @@ async function run(options = {}) {
   assert.equal(ok.connections, 1);
   assert.deepEqual(ok.events, ['autoload.elf', 'map']);
 
-  // Custom named payload passed via payload args.
+  // 通过 payload 参数传入自定义名字的 payload。
   const custom = await run({ args: ['ps5-unified-autoloader-v0.1.6-e7093cd.elf'] });
   assert.ifError(custom.error);
   assert.deepEqual(custom.sent, [...custom.bytes]);
   assert.deepEqual(custom.events, ['ps5-unified-autoloader-v0.1.6-e7093cd.elf', 'map']);
 
-  // Input and mapping failures send nothing.
+  // 输入与映射失败时一个字节都不发。
   for (const options of [{ fetchFails: true }, { badElf: true }, { mmapFails: true }]) {
     const result = await run(options);
     assert(result.error, 'expected a failure for ' + JSON.stringify(options));
@@ -95,7 +95,7 @@ async function run(options = {}) {
     assert.equal(result.unmapped, 0);
   }
 
-  // Failures after the ELF is mapped must still clean up.
+  // ELF 映射之后的失败也必须清理干净。
   for (const options of [{ loaderFails: true }, { writeFails: true }]) {
     const result = await run(options);
     assert(result.error, 'expected a failure for ' + JSON.stringify(options));

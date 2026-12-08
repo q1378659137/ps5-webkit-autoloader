@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Download pinned elfldr and unified-autoloader release assets for the HTML build.
-# Assets and verified digest sidecars are cached under build/deps/.
+# 为 HTML 构建下载固定版本的 elfldr 和 unified-autoloader 发行资产。
+# 资产和校验过的摘要文件都缓存在 build/deps/ 下。
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Shared elfldr (same ELF across all exploit chains)
+# 共享的 elfldr（所有漏洞链用的是同一个 ELF）
 ELFLDR_SUBMODULE="$ROOT/third_party/ps5-elfldr"
 ELFLDR_REPO="itsPLK/ps5-elfldr"
 ELFLDR_DEST="$ROOT/build/deps/elfldr.elf"
 
-# Bundled autoload payload
+# 一起打包的 autoload payload
 PAYLOAD_SUBMODULE="$ROOT/third_party/ps5-unified-autoloader"
 PAYLOAD_REPO="itsPLK/ps5-unified-autoloader"
 PAYLOAD_DEST="$ROOT/build/deps/autoload.elf"
 
-# Fetch the pinned release, verify the payload, and download it if needed.
-# Exit codes: 0 = asset ready, 3 = already present and verified.
+# 取固定版本的发行版，校验 payload，需要的话再下载。
+# 退出码：0 = 资产已就绪，3 = 本来就在且校验通过。
 download_release() {
     local repo="$1" tag="$2" dest="$3"
     python3 - "$repo" "$tag" "$dest" <<'PY'
@@ -28,7 +28,7 @@ import time
 import urllib.request
 
 repo, tag, dest = sys.argv[1], sys.argv[2], sys.argv[3]
-sidecar = dest + ".sha256"  # "<tag> <sha256>" cached after a successful verify
+sidecar = dest + ".sha256"  # 校验通过后缓存 "<tag> <sha256>"
 
 def sha256_of(path):
     h = hashlib.sha256()
@@ -37,7 +37,7 @@ def sha256_of(path):
             h.update(chunk)
     return h.hexdigest()
 
-# Offline fast path: asset + sidecar from a previous successful run.
+# 离线快路径：上次成功跑过留下的资产 + 摘要文件。
 if os.path.isfile(dest) and os.path.isfile(sidecar):
     with open(sidecar) as f:
         try:
@@ -97,7 +97,7 @@ if asset is None:
 digest = asset.get("digest", "")
 digest = digest.split(":", 1)[-1] if ":" in digest else digest
 
-# Already downloaded and matching the pinned release? Just cache the digest.
+# 已经下过且和固定版本对得上？那就只缓存摘要。
 if os.path.isfile(dest) and digest and sha256_of(dest) == digest:
     with open(sidecar, "w") as f:
         f.write(f"{tag} {digest}\n")

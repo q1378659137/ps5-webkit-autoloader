@@ -1,20 +1,18 @@
 #!/bin/bash
-# Build test ELFs that simulate a corrupted WebKit AppCache.
+# 构建用来模拟 WebKit AppCache 损坏的测试 ELF。
 #
-# Produces:
-#   installer-simulate-once.elf   - every cache download fails until the user
-#                                   confirms "Clear WebKit Data & Retry", then
-#                                   the post-clear retry succeeds (tests the
-#                                   full repair flow end to end)
-#   installer-simulate-always.elf - every cache download always fails, so the
-#                                   retry also errors (tests the terminal
-#                                   "Cache issue persists" path)
+# 产物：
+#   installer-simulate-once.elf   —— 所有缓存下载都失败，直到用户点
+#                                   "清除 WebKit 数据并重试"；清完之后这一次
+#                                   会成功（把整条修复流程从头到尾跑一遍）
+#   installer-simulate-always.elf —— 缓存下载永远失败，重试也报错
+#                                   （测"问题依旧"这个终态分支）
 #
-# The build ends with a normal (SIMULATE=0) installer.elf restored.
+# 结束时会把正常的（SIMULATE=0）installer.elf 还原回去。
 #
-# Usage from the repo root:
+# 在仓库根目录用：
 #   bash tools/build_cache_corruption_test_elfs.sh
-# or inside the SDK container:
+# 或者在 SDK 容器里：
 #   docker run --rm -v "$(pwd)":/src -w /src ps5-webkit-autoloader-sdk \
 #       bash tools/build_cache_corruption_test_elfs.sh
 

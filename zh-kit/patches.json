@@ -1,0 +1,899 @@
+{
+ "patches": [
+  {
+   "file": ".gitignore",
+   "old": ".for_reference/\n",
+   "new": ".for_reference/\n\n# 打包产物\n/out\n"
+  },
+  {
+   "file": "build_release.sh",
+   "old": "#!/usr/bin/env bash\n# Build the versioned installer ELF and standalone PC setup host.\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n",
+   "new": "#!/usr/bin/env bash\n# 构建带版本号的安装器 ELF 和独立的 PC 版 setup host。\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n"
+  },
+  {
+   "file": "build_release.sh",
+   "old": "IMAGE_NAME=\"ps5-webkit-autoloader-sdk\"\n\n# Remove previous versioned release outputs before rebuilding.\nrm -f webkit-autoloader-installer_v*.elf webkit-autoloader-host_v*.py\n\n",
+   "new": "IMAGE_NAME=\"ps5-webkit-autoloader-sdk\"\n\n# 重新构建前先删掉上一次的带版本号产物。\nrm -f webkit-autoloader-installer_v*.elf webkit-autoloader-host_v*.py\n\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "// Presentation only: runs through the standalone builder's awaited --js hook.\n// Keep the actual console, payloads and exploit in this document.\n(function () {\n  'use strict';\n",
+   "new": "// 只负责表现层：由 standalone 构建器的 --js 钩子执行。\n// 真正的控制台、payload 和漏洞利用仍留在本文档里。\n(function () {\n  'use strict';\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "  var config = window.WKAL_PAGE || {};\n  if (config.version) {\n    document.title = 'WebKit Autoloader v' + config.version + ' by PLK' +\n      (config.buildTime ? ' (built ' + config.buildTime + ')' : '');\n  }\n  var footer = element('div', 'footer', document.body);\n",
+   "new": "  var config = window.WKAL_PAGE || {};\n  if (config.version) {\n    document.title = 'WebKit Autoloader v' + config.version + '（PLK 构建' +\n      (config.buildTime ? '，' + config.buildTime + '）' : '');\n  }\n  var footer = element('div', 'footer', document.body);\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "  var footer = element('div', 'footer', document.body);\n  element('div', 'buildInfo', footer, 'WebKit Autoloader' +\n    (config.version ? ' v' + config.version : '') + ' by PLK' +\n    (config.buildTime ? ' (built ' + config.buildTime + ')' : ''));\n  var source = element('div', 'sourceInfo', footer, 'This project is free and open source: ');\n  var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');\n  link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';\n",
+   "new": "  var footer = element('div', 'footer', document.body);\n  element('div', 'buildInfo', footer, 'WebKit Autoloader' +\n    (config.version ? ' v' + config.version : '') + '（PLK 构建' +\n    (config.buildTime ? '，' + config.buildTime + '）' : ''));\n  var source = element('div', 'sourceInfo', footer, '本项目免费开源：');\n  var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');\n  link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    progress.setAttribute('data-state', state || 'running');\n  }\n  update(0, 'Starting WebKit exploit...');\n\n  function readLine(line) {\n",
+   "new": "    progress.setAttribute('data-state', state || 'running');\n  }\n  update(0, '正在启动 WebKit 漏洞利用…');\n\n  function readLine(line) {\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    if (summary) {\n      finished = true;\n      if (Number(summary[1]) !== 0) update(percent, 'Autoload failed. See the log above.', 'error');\n      else update(100, sent ? 'Autoload finished.' : 'Payloads finished.', 'done');\n      return;\n    }\n",
+   "new": "    if (summary) {\n      finished = true;\n      if (Number(summary[1]) !== 0) update(percent, '自动加载失败，请看上面的日志。', 'error');\n      else update(100, sent ? '自动加载完成。' : 'payload 已全部完成。', 'done');\n      return;\n    }\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    if (/queue stopped:/.test(text)) {\n      finished = true;\n      if (error) update(percent, 'Stopped. See the log above.', 'error');\n      else if (/ELF loader is already accepting connections/.test(text))\n        update(100, 'ELF loader already running. Nothing to do.', 'done');\n",
+   "new": "    if (/queue stopped:/.test(text)) {\n      finished = true;\n      if (error) update(percent, '已停止，请看上面的日志。', 'error');\n      else if (/ELF loader is already accepting connections/.test(text))\n        update(100, 'ELF 加载器已在运行，无需操作。', 'done');\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "      else if (/ELF loader is already accepting connections/.test(text))\n        update(100, 'ELF 加载器已在运行，无需操作。', 'done');\n      else update(percent, 'Stopped. See the log above.', 'stopped');\n      return;\n    }\n",
+   "new": "      else if (/ELF loader is already accepting connections/.test(text))\n        update(100, 'ELF 加载器已在运行，无需操作。', 'done');\n      else update(percent, '已停止，请看上面的日志。', 'stopped');\n      return;\n    }\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    }\n    if (error) {\n      update(percent, 'An error occurred. See the log above.', 'error');\n      return;\n    }\n",
+   "new": "    }\n    if (error) {\n      update(percent, '出错了，请看上面的日志。', 'error');\n      return;\n    }\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    if (/Autoload: sent \\d+ bytes/.test(text)) {\n      sent = true;\n      update(98, 'Finishing autoload...');\n    } else if (/Staging and sending|Autoload: staging/i.test(text)) update(95, 'Loading autoload payload...');\n    else if (/Wobkot Relapse completed|Created bin thread|kernel exploit complete, we are root/i.test(text)) update(90, 'ELF loader ready...');\n    else if (/Achieved jailbreak|ps9_stage4.*PASS/i.test(text)) update(80, 'Privileges ready...');\n    else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) update(65, 'Kernel read/write ready...');\n    else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) update(40, 'Starting kernel exploit...');\n    else if (/Wobkot userland ready|Achieved ROP/i.test(text)) update(30, 'WebKit ready...');\n    else if (/Achieved ARW/i.test(text)) update(20, 'Preparing WebKit...');\n    else if (/Starting Wobkot userland/i.test(text)) update(10, 'Starting WebKit exploit...');\n    else {\n      var stage = /\\bSTAGE\\s*([0-5])\\b/i.exec(text);\n",
+   "new": "    if (/Autoload: sent \\d+ bytes/.test(text)) {\n      sent = true;\n      update(98, '正在完成自动加载…');\n    } else if (/Staging and sending|Autoload: staging/i.test(text)) update(95, '正在加载 autoload payload…');\n    else if (/Wobkot Relapse completed|Created bin thread|kernel exploit complete, we are root/i.test(text)) update(90, 'ELF 加载器就绪…');\n    else if (/Achieved jailbreak|ps9_stage4.*PASS/i.test(text)) update(80, '权限就绪…');\n    else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) update(65, '内核读写就绪…');\n    else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) update(40, '正在启动内核漏洞利用…');\n    else if (/Wobkot userland ready|Achieved ROP/i.test(text)) update(30, 'WebKit 就绪…');\n    else if (/Achieved ARW/i.test(text)) update(20, '正在准备 WebKit…');\n    else if (/Starting Wobkot userland/i.test(text)) update(10, '正在启动 WebKit 漏洞利用…');\n    else {\n      var stage = /\\bSTAGE\\s*([0-5])\\b/i.exec(text);\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "    else {\n      var stage = /\\bSTAGE\\s*([0-5])\\b/i.exec(text);\n      if (stage) update(40 + Number(stage[1]) * 10, 'Running kernel exploit...');\n    }\n  }\n",
+   "new": "    else {\n      var stage = /\\bSTAGE\\s*([0-5])\\b/i.exec(text);\n      if (stage) update(40 + Number(stage[1]) * 10, '正在运行内核漏洞利用…');\n    }\n  }\n"
+  },
+  {
+   "file": "frontend/autoloader/app.js",
+   "old": "  }\n\n  // Observe the native log instead of replacing writeLog or the module APIs.\n  // Process only changed lines, including in-place stage updates.\n  var observer = new MutationObserver(function (records) {\n    var changed = [];\n",
+   "new": "  }\n\n  // 监听原生日志，而不是去替换 writeLog 或模块 API。\n  // 只处理有变化的行，包括原地刷新的阶段行。\n  var observer = new MutationObserver(function (records) {\n    var changed = [];\n"
+  },
+  {
+   "file": "frontend/autoloader/index.html",
+   "old": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n",
+   "new": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\">\n"
+  },
+  {
+   "file": "frontend/autoloader/index.html",
+   "old": "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n  <title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>\n  <link rel=\"stylesheet\" href=\"./style.css\">\n</head>\n",
+   "new": "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta http-equiv=\"Cache-Control\" content=\"no-cache, no-store, must-revalidate\">\n  <title>WebKit Autoloader v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）</title>\n  <link rel=\"stylesheet\" href=\"./style.css\">\n</head>\n"
+  },
+  {
+   "file": "frontend/autoloader/index.html",
+   "old": "  <div id=\"hud\">\n    <div id=\"hud-addr\" style=\"display: none;\"></div>\n    <div id=\"hud-fw\">FW --</div>\n  </div>\n\n",
+   "new": "  <div id=\"hud\">\n    <div id=\"hud-addr\" style=\"display: none;\"></div>\n    <div id=\"hud-fw\">固件 --</div>\n  </div>\n\n"
+  },
+  {
+   "file": "frontend/autoloader/index.html",
+   "old": "    };\n    window.STANDALONE = {\n      title: \"WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])\",\n      modular: true,\n      payloads: [\n",
+   "new": "    };\n    window.STANDALONE = {\n      title: \"WebKit Autoloader v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）\",\n      modular: true,\n      payloads: [\n"
+  },
+  {
+   "file": "frontend/autoloader/style.css",
+   "old": "\n\n/* Loader UI: centered */\n#loader {\n  position: relative;\n",
+   "new": "\n\n/* 加载界面：居中 */\n#loader {\n  position: relative;\n"
+  },
+  {
+   "file": "frontend/autoloader/style.css",
+   "old": "}\n\n/* Reuse the standalone runner's console inside the original log panel. */\n#console {\n  width: 100%;\n",
+   "new": "}\n\n/* 在原日志面板里复用 standalone runner 的控制台。 */\n#console {\n  width: 100%;\n"
+  },
+  {
+   "file": "frontend/autoloader/style.css",
+   "old": "}\n\n/* Optional grouped payload log section */\n.luak1t-box {\n  background: #05102a;\n",
+   "new": "}\n\n/* 可选的 payload 日志分组区 */\n.luak1t-box {\n  background: #05102a;\n"
+  },
+  {
+   "file": "frontend/autoloader/style.css",
+   "old": "}\n\n/* Minimal HUD */\n#hud {\n  position: fixed;\n",
+   "new": "}\n\n/* 极简 HUD */\n#hud {\n  position: fixed;\n"
+  },
+  {
+   "file": "frontend/pointer/index.html",
+   "old": "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>\n",
+   "new": "<!doctype html>\n<html lang=\"zh-CN\">\n<meta charset=\"utf-8\">\n<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）</title>\n"
+  },
+  {
+   "file": "frontend/pointer/index.html",
+   "old": "<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）</title>\n<body style=\"background:#111;color:#eee;font:24px sans-serif;margin:10%\">\n<p id=\"status\">Loading...</p>\n<script>\n(function () {\n",
+   "new": "<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）</title>\n<body style=\"background:#111;color:#eee;font:24px sans-serif;margin:10%\">\n<p id=\"status\">正在加载…</p>\n<script>\n(function () {\n"
+  },
+  {
+   "file": "frontend/pointer/index.html",
+   "old": "\n  if (match && (fw < 3.00 || fw > 13.60)) {\n    document.getElementById('status').textContent = 'Unsupported firmware ' + match[1] + '.';\n    return;\n  }\n",
+   "new": "\n  if (match && (fw < 3.00 || fw > 13.60)) {\n    document.getElementById('status').textContent = '不支持的固件 ' + match[1] + '。';\n    return;\n  }\n"
+  },
+  {
+   "file": "frontend/pointer/index.html",
+   "old": "\n  fetch(base + '__complete__').then(function (r) { return r.text(); }).then(function (marker) {\n    if (marker.trim() !== version) throw new Error('Cache incomplete');\n    var target = base + 'index.html';\n    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);\n",
+   "new": "\n  fetch(base + '__complete__').then(function (r) { return r.text(); }).then(function (marker) {\n    if (marker.trim() !== version) throw new Error('缓存不完整');\n    var target = base + 'index.html';\n    if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);\n"
+  },
+  {
+   "file": "frontend/pointer/index.html",
+   "old": "    location.replace(target);\n  }).catch(function () {\n    document.getElementById('status').textContent = 'Cache incomplete. Run the installer again.';\n  });\n})();\n",
+   "new": "    location.replace(target);\n  }).catch(function () {\n    document.getElementById('status').textContent = '缓存不完整，请重新运行安装器。';\n  });\n})();\n"
+  },
+  {
+   "file": "include/installer_config.h",
+   "old": "#include \"wkali.h\"\n\n/* Settings consumed by remote-loader's shared native installer helpers. */\n#define INSTALLER_APP_NAME \"WebKit Autoloader\"\n#define INSTALLER_TITLE_ID WKAL_TITLE_ID\n",
+   "new": "#include \"wkali.h\"\n\n/* remote-loader 那套共享的原生安装器辅助函数会用到的设置。 */\n#define INSTALLER_APP_NAME \"WebKit Autoloader\"\n#define INSTALLER_TITLE_ID WKAL_TITLE_ID\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#pragma once\n\n/* Base version of the WebKit Autoloader (WKAL) content.\n * Bump this when the autoloader frontend changes — it triggers the app-cache\n * update and also marks the matching WKALI installer build. */\n#define WKAL_VERSION \"0.9.0\"\n\n",
+   "new": "#pragma once\n\n/* WebKit Autoloader（WKAL）内容的基础版本号。\n * autoloader 前端一改就升它 —— 它会触发 app-cache 更新，\n * 同时也标出配套的 WKALI 安装器构建。 */\n#define WKAL_VERSION \"0.9.0\"\n\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#define WKAL_VERSION \"0.9.0\"\n\n/* Full build version (stable: <base>, dev: <base>-dev-<hash|timestamp>),\n * generated by tools/gen_version.py — see include/wkali_version.h */\n#include \"wkali_version.h\"\n\n",
+   "new": "#define WKAL_VERSION \"0.9.0\"\n\n/* 完整构建版本（稳定版：<base>；开发版：<base>-dev-<hash|时间戳>），\n * 由 tools/gen_version.py 生成 —— 见 include/wkali_version.h */\n#include \"wkali_version.h\"\n\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#include \"wkali_version.h\"\n\n/* Network Settings — arbitrary port, chosen to avoid colliding with other\n * homebrew HTTP servers (must match the deeplink in assets/param.json.template) */\n#define WKALI_PORT 18181\n\n",
+   "new": "#include \"wkali_version.h\"\n\n/* 网络设置 —— 端口随便挑了一个，避免和其他自制程序 HTTP 服务撞车\n * （必须和 assets/param.json.template 里的 deeplink 一致） */\n#define WKALI_PORT 18181\n\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#define WKALI_PORT 18181\n\n/* Title ID of the installed homescreen app (\"WebKit Autoloader\") */\n#define WKAL_TITLE_ID \"WKAL00001\"\n\n",
+   "new": "#define WKALI_PORT 18181\n\n/* 装好的主屏幕应用的 Title ID（应用名 \"WebKit Autoloader\"） */\n#define WKAL_TITLE_ID \"WKAL00001\"\n\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#define WKAL_TITLE_ID \"WKAL00001\"\n\n/* Process identity — used to kill stale installer instances on startup */\n#define WKALI_THREAD_NAME \"wkali.elf\"\n\n",
+   "new": "#define WKAL_TITLE_ID \"WKAL00001\"\n\n/* 进程标识 —— 启动时用来干掉残留的安装器进程 */\n#define WKALI_THREAD_NAME \"wkali.elf\"\n\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#define WKALI_THREAD_NAME \"wkali.elf\"\n\n/* Routes */\n#define ROUTE_INDEX \"/\"\n#define ROUTE_INDEX_HTML \"/index.html\"\n",
+   "new": "#define WKALI_THREAD_NAME \"wkali.elf\"\n\n/* 路由 */\n#define ROUTE_INDEX \"/\"\n#define ROUTE_INDEX_HTML \"/index.html\"\n"
+  },
+  {
+   "file": "include/wkali.h",
+   "old": "#define ROUTE_EXIT \"/exit\"\n\n/* Native platform helpers are owned by remote-loader. */\n#include \"installer_support.h\"\n",
+   "new": "#define ROUTE_EXIT \"/exit\"\n\n/* 原生平台辅助函数由 remote-loader 提供。 */\n#include \"installer_support.h\"\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "# Native installer plus a standalone PC setup host.\nPYTHON := python3\nLOADER ?= $(if $(wildcard third_party/ps5-webkit-remote-loader/installer/common/common.mk),third_party/ps5-webkit-remote-loader,../..)\n",
+   "new": "# 原生安装器，外加一个独立的 PC 版设置主机（standalone setup host）。\nPYTHON := python3\nLOADER ?= $(if $(wildcard third_party/ps5-webkit-remote-loader/installer/common/common.mk),third_party/ps5-webkit-remote-loader,../..)\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "ELF := installer.elf\n\n# One version per make invocation, including dirty-tree builds.\nifndef BUILD_VERSION\nBUILD_VERSION := $(shell $(PYTHON) tools/gen_version.py --print)\n",
+   "new": "ELF := installer.elf\n\n# 每次 make 只算一次版本号，脏工作区构建也一样。\nifndef BUILD_VERSION\nBUILD_VERSION := $(shell $(PYTHON) tools/gen_version.py --print)\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "endif\n\n# Modular autoloader page carrying autoloader.js (selection orchestrator),\n# Wobkot Relapse, autoload.js, autoload.elf, and elfldr.elf.\n# All assets are cached individually via AppCache or served via HTTP.\nELFLDR_TAG ?= $(shell git -C third_party/ps5-elfldr describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)\nELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf\n",
+   "new": "endif\n\n# 模块化 autoloader 页面，装着 autoloader.js（选择编排器）、\n# 选中的 Poops/Relapse 漏洞利用、autoload.js、autoload.elf 和 elfldr.elf。\n# 所有资产要么由 AppCache 逐个缓存，要么走 HTTP 提供。\nELFLDR_TAG ?= $(shell git -C third_party/ps5-elfldr describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)\nELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)\n\n# Optional cache-repair hardware test builds; use make clean all when changing.\nSIMULATE ?= 0\nifneq ($(SIMULATE),0)\n",
+   "new": "HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)\n\n# 可选的缓存修复真机测试构建；改动后请用 make clean all。\nSIMULATE ?= 0\nifneq ($(SIMULATE),0)\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "\tnode tools/test_selection_flow.js\n\n# Run on Linux or in the SDK container; PS5 services are stubbed.\ntest-native:\n\t$(PYTHON) $(LOADER)/tools/installer_common_test.py\n",
+   "new": "\tnode tools/test_selection_flow.js\n\n# 在 Linux 或 SDK 容器里跑；PS5 的服务都是桩。\ntest-native:\n\t$(PYTHON) $(LOADER)/tools/installer_common_test.py\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "\t./tools/download_deps.sh\n\n# Modular autoloader page directory carrying autoloader.js first, the Wobkot\n# Relapse exploit second, and autoload.js/target ELF last.\npage: payload-deps\n\t@mkdir -p build/autoloader\n",
+   "new": "\t./tools/download_deps.sh\n\n# 模块化 autoloader 页面目录：先放 autoloader.js，再放选中的\n# Poops/Relapse 漏洞利用，最后是 autoload.js 和目标 ELF。\npage: payload-deps\n\t@mkdir -p build/autoloader\n"
+  },
+  {
+   "file": "Makefile",
+   "old": "\t$(STRIP) $@\n\n# The setup host embeds the modular autoloader and installer ELF for PC serving.\nhost: $(HOST_PAYLOAD) payload-deps assets/icon.ico\n\t@mkdir -p build/host\n",
+   "new": "\t$(STRIP) $@\n\n# setup host 会把模块化 autoloader 和安装器 ELF 内嵌进去，供 PC 端提供。\nhost: $(HOST_PAYLOAD) payload-deps assets/icon.ico\n\t@mkdir -p build/host\n"
+  },
+  {
+   "file": "payloads/autoload.js",
+   "old": "// Final payload. The selection orchestrator runs first and the selected exploit\n// brings up elfldr on port 9021 before this stages and sends the configured ELF.\n//\n// Resources are embedded by remote-loader's builder, so the fetch below is\n",
+   "new": "// 收尾 payload。先由选择编排器挑漏洞利用，它会把 elfldr 拉到 9021 端口，\n// 然后这里才把配置好的 ELF 暂存并发出去。\n//\n// 资源由 remote-loader 的构建器内嵌，所以下面的 fetch 请求由页面自己应答；\n"
+  },
+  {
+   "file": "payloads/autoload.js",
+   "old": "//\n// 资源由 remote-loader 的构建器内嵌，所以下面的 fetch 请求由页面自己应答；\n// served from the page itself and still works after the exploit has taken the\n// process over.\nconst NR = { SOCKET: 0x61, CONNECT: 0x62, WRITE: 4, CLOSE: 6, MMAP: 0x1dd, MUNMAP: 0x49 };\n\n",
+   "new": "//\n// 资源由 remote-loader 的构建器内嵌，所以下面的 fetch 请求由页面自己应答；\n// 漏洞利用接管进程之后，这条路照样能用。\nconst NR = { SOCKET: 0x61, CONNECT: 0x62, WRITE: 4, CLOSE: 6, MMAP: 0x1dd, MUNMAP: 0x49 };\n\n"
+  },
+  {
+   "file": "payloads/autoload.js",
+   "old": "  const addr = api.p.malloc(16, 1);\n  for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n  // sockaddr_in: length, AF_INET, port 9021, loopback address.\n  [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n  try {\n",
+   "new": "  const addr = api.p.malloc(16, 1);\n  for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n  // sockaddr_in：长度、AF_INET、9021 端口、回环地址。\n  [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n  try {\n"
+  },
+  {
+   "file": "payloads/autoload.js",
+   "old": "  let fd = -1;\n  try {\n    // The exploit brings elfldr up itself; give it a moment to start listening.\n    for (let attempt = 0; attempt < 50; attempt++) {\n      fd = await connect(api);\n",
+   "new": "  let fd = -1;\n  try {\n    // elfldr 由漏洞利用自己拉起来，给它一点时间开始监听。\n    for (let attempt = 0; attempt < 50; attempt++) {\n      fd = await connect(api);\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "// PS5 WebKit Autoloader: unified orchestrator.\n//\n// 1. Checks if an ELF loader daemon is already listening on loopback port 9021.\n",
+   "new": "// PS5 WebKit Autoloader：统一编排器。\n//\n// 1. 先看回环 9021 端口上是不是已经有 ELF loader 守护进程在监听。\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "//\n// 1. 先看回环 9021 端口上是不是已经有 ELF loader 守护进程在监听。\n// 2. Checks if the process is already jailbroken (uid 0).\n// 3. If exploitation is needed, invokes Wobkot Relapse.\n// 4. Pre-fetches all needed assets before kernel exploit runs.\n// 5. Executes Wobkot Relapse via api.executePayload().\n// 6. Executes autoload.js to stage and stream the target ELF to elfldr on 9021.\n\nconst NR = {\n",
+   "new": "//\n// 1. 先看回环 9021 端口上是不是已经有 ELF loader 守护进程在监听。\n// 2. 再看这个进程是不是已经提权（uid 0）。\n// 3. 需要利用时，按固件版本与网络状态，在 Poops 与 Wobkot Relapse 之间挑一个。\n// 4. 内核漏洞利用跑之前，先把要用的资源全部预取。\n// 5. 用 api.executePayload() 执行选中的漏洞利用。\n// 6. 执行 autoload.js，把目标 ELF 暂存并流式送到 9021 上的 elfldr。\n\nconst NR = {\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "    const addr = api.p.malloc(16, 1);\n    for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n    // sockaddr_in: length 16, AF_INET (2), port 9021 (0x233d), 127.0.0.1\n    [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n\n",
+   "new": "    const addr = api.p.malloc(16, 1);\n    for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n    // sockaddr_in：长度 16、AF_INET(2)、端口 9021(0x233d)、127.0.0.1\n    [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "  await api.log(\"[*] WebKit Autoloader initialized\", \"info\");\n\n  // Step 1: Check if ELF loader is already running\n  const elfldrActive = await isElfldrRunning(api);\n  if (elfldrActive) {\n",
+   "new": "  await api.log(\"[*] WebKit Autoloader initialized\", \"info\");\n\n  // 第 1 步：看 ELF loader 是不是已经在跑\n  const elfldrActive = await isElfldrRunning(api);\n  if (elfldrActive) {\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "  await api.log(\"[*] No active ELF loader on 9021.\", \"info\");\n\n  // Step 2: Check if already jailbroken\n  const jb = await isJailbroken(api);\n  if (jb) {\n",
+   "new": "  await api.log(\"[*] No active ELF loader on 9021.\", \"info\");\n\n  // 第 2 步：看是不是已经越狱\n  const jb = await isJailbroken(api);\n  if (jb) {\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "  }\n\n  // Step 3: Determine which exploit to run\n  const choice = selectExploit(api);\n  await api.log(`[*] Auto-dispatch: selected ${choice.file} (${choice.reason})`, \"info\");\n",
+   "new": "  }\n\n  // 第 3 步：决定跑哪个漏洞利用\n  const choice = selectExploit(api);\n  await api.log(`[*] Auto-dispatch: selected ${choice.file} (${choice.reason})`, \"info\");\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "  await api.log(`[*] Auto-dispatch: selected ${choice.file} (${choice.reason})`, \"info\");\n\n  // Step 4: Pre-fetch all needed resources BEFORE kernel exploit runs\n  const exploitCode = await fetchText(choice.file, choice.fallback);\n  const autoloadCode = await fetchText(\"payloads/autoload.js\", \"autoload.js\");\n",
+   "new": "  await api.log(`[*] Auto-dispatch: selected ${choice.file} (${choice.reason})`, \"info\");\n\n  // 第 4 步：内核漏洞利用跑之前，先把要用的资源全部取回来\n  const exploitCode = await fetchText(choice.file, choice.fallback);\n  const autoloadCode = await fetchText(\"payloads/autoload.js\", \"autoload.js\");\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "  } catch (e) {}\n\n  // Step 5: Run the selected exploit\n  const exploitResult = await api.executePayload(exploitCode, choice.args || []);\n  if (exploitResult && exploitResult.failed)\n",
+   "new": "  } catch (e) {}\n\n  // 第 5 步：运行选中的漏洞利用\n  const exploitResult = await api.executePayload(exploitCode, choice.args || []);\n  if (exploitResult && exploitResult.failed)\n"
+  },
+  {
+   "file": "payloads/autoloader.js",
+   "old": "    throw new Error(choice.file + \" failed; refusing to send the ELF payload\");\n\n  // Step 6: Transfer the autoloader ELF payload\n  await api.log(`[*] Staging and sending ${elfName}...`, \"info\");\n  await api.executePayload(autoloadCode, [elfName, elfBytes]);\n",
+   "new": "    throw new Error(choice.file + \" failed; refusing to send the ELF payload\");\n\n  // 第 6 步：把 autoloader ELF 送过去\n  await api.log(`[*] Staging and sending ${elfName}...`, \"info\");\n  await api.executePayload(autoloadCode, [elfName, elfBytes]);\n"
+  },
+  {
+   "file": "payloads/elfldr-check.js",
+   "old": "// First payload: stop before the kernel exploit or autoload when an ELF loader\n// already accepts connections on loopback. The runner has prepared WebKit/ROP,\n// so this can probe a raw TCP socket without sending any data or needing krw.\nconst NR = { SOCKET: 0x61, CONNECT: 0x62, CLOSE: 6 };\n\n",
+   "new": "// 第一个 payload：如果回环上已经有 ELF loader 在接连接，就别再跑内核漏洞利用\n// 和 autoload 了，直接停。此时 WebKit/ROP 已经由 runner 准备好，\n// 所以这里能直接探一个裸 TCP socket：不发数据，也不需要内核读写。\nconst NR = { SOCKET: 0x61, CONNECT: 0x62, CLOSE: 6 };\n\n"
+  },
+  {
+   "file": "payloads/elfldr-check.js",
+   "old": "    const addr = api.p.malloc(16, 1);\n    for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n    // sockaddr_in: length, AF_INET, network-order port 9021, 127.0.0.1.\n    [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n\n",
+   "new": "    const addr = api.p.malloc(16, 1);\n    for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);\n    // sockaddr_in：长度、AF_INET、网络序端口 9021、127.0.0.1。\n    [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));\n\n"
+  },
+  {
+   "file": "payloads/elfldr-check.js",
+   "old": "    }\n  } catch (error) {\n    // An unexpected probe failure is not evidence that it is safe to exploit\n    // again. The queue normally continues on errors, so stop it explicitly.\n    api.stopQueue('Could not check whether the ELF loader is already running');\n    throw error;\n",
+   "new": "    }\n  } catch (error) {\n    // 探测异常失败不能当成\"可以再跑一次漏洞利用\"的证据。\n    // 队列默认遇错继续，所以这里要显式停下。\n    api.stopQueue('Could not check whether the ELF loader is already running');\n    throw error;\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "/*\n * HTTP Server - serves the cached frontend files from the generated file\n * registry and handles the /install route (installs the homescreen app once\n * the cache is complete and shuts the server down).\n */\n\n",
+   "new": "/*\n * HTTP 服务 —— 从生成的文件注册表里取前端文件发出去，\n * 并处理 /install 路由（缓存完整后安装主屏幕应用并关掉服务）。\n */\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "#include \"simulate_corrupt.h\"\n\n/* CORS is intentionally `*`: the installer page is also served from the PC\n * host (manuals.playstation.net over HTTPS), which cross-origin XHRs this\n * on-console server (http://127.0.0.1:18181) for /version and\n * /install. The server binds 127.0.0.1 only and lives for seconds.\n * Do not restrict unless that flow changes. */\n#define CORS_ORIGIN \"*\"\n\n",
+   "new": "#include \"simulate_corrupt.h\"\n\n/* CORS 故意给 `*`：安装器页面也会由 PC 上的 host（manuals.playstation.net，HTTPS）\n * 提供，那边会跨源 XHR 这台主机上的服务（http://127.0.0.1:18181），\n * 用来取 /version 和 /install。这个服务只绑 127.0.0.1，活几秒就退，\n * 只要这个流程不变就别收紧。 */\n#define CORS_ORIGIN \"*\"\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "#define CORS_ORIGIN \"*\"\n\n/* Shared flag — set to 0 by a successful /install or /exit, read by the main loop.\n * atomic so the store in a connection thread is visible to the main loop. */\natomic_int http_keep_running = 1;\n\n",
+   "new": "#define CORS_ORIGIN \"*\"\n\n/* 共享标志 —— /install 或 /exit 成功时置 0，由主循环读取。\n * 用原子量，保证连接线程里的写入对主循环可见。 */\natomic_int http_keep_running = 1;\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "atomic_int http_keep_running = 1;\n\n/* Set to 1 only when /install succeeds so shutdown knows to notify success. */\natomic_int install_completed = 0;\n\n",
+   "new": "atomic_int http_keep_running = 1;\n\n/* 只有 /install 成功时才置 1，退出时据此判断要不要报成功。 */\natomic_int install_completed = 0;\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "atomic_int install_completed = 0;\n\n/* Set to 1 by a successful /clear-webkit-data, read by the main loop to\n * re-launch the browser. atomic so the store in a connection thread is\n * visible to the main loop. */\natomic_int webkit_data_cleared = 0;\n\n",
+   "new": "atomic_int install_completed = 0;\n\n/* /clear-webkit-data 成功时置 1，主循环读它来决定要不要重新打开浏览器。\n * 用原子量，保证连接线程里的写入对主循环可见。 */\natomic_int webkit_data_cleared = 0;\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "atomic_int webkit_data_cleared = 0;\n\n/* Wobkot supports PS5 3.00 through 13.60. Read the firmware from the\n * User-Agent, or a ?fw= argument for desktop testing. */\nstatic int firmware_supported(struct MHD_Connection *conn) {\n    const char *ua = MHD_lookup_connection_value(conn, MHD_HEADER_KIND, \"User-Agent\");\n",
+   "new": "atomic_int webkit_data_cleared = 0;\n\n/* Wobkot 支持 PS5 3.00–13.60。固件版本从 User-Agent 里读，\n * 桌面端测试时用 ?fw= 参数。 */\nstatic int firmware_supported(struct MHD_Connection *conn) {\n    const char *ua = MHD_lookup_connection_value(conn, MHD_HEADER_KIND, \"User-Agent\");\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "    (void)upload_data;\n    (void)upload_data_size;\n    /* Handle CORS Preflight (OPTIONS) */\n    if (strcmp(method, \"OPTIONS\") == 0) {\n        struct MHD_Response *resp =\n",
+   "new": "    (void)upload_data;\n    (void)upload_data_size;\n    /* 处理 CORS 预检（OPTIONS） */\n    if (strcmp(method, \"OPTIONS\") == 0) {\n        struct MHD_Response *resp =\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "    }\n\n    /* ── Initial call for a new request ────────────────────── */\n    if (*con_cls == NULL) {\n        *con_cls = (void *)1;\n",
+   "new": "    }\n\n    /* ── 新请求的首次调用 ──────────────────────────────────── */\n    if (*con_cls == NULL) {\n        *con_cls = (void *)1;\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "    struct MHD_Response *resp = NULL;\n    int http_status = MHD_HTTP_OK;\n    /* Whether this request may start caching. Decided from the request alone --\n     * the User-Agent -- so nothing is remembered between requests. The entry page\n     * is served without its manifest attribute on unsupported firmwares, stopping\n     * AppCache before it begins. Supported firmwares cache the autoloader page\n     * immediately without requiring manual user selection.\n     */\n    int cache_allowed = firmware_supported(conn);\n",
+   "new": "    struct MHD_Response *resp = NULL;\n    int http_status = MHD_HTTP_OK;\n    /* 这个请求能不能开始缓存：只看请求本身（User-Agent），\n     * 请求之间不记状态。不支持的固件上，入口页会去掉 manifest 属性再发，\n     * AppCache 就根本起不来。支持的固件则直接缓存 autoloader 页面，\n     * 不需要用户手动选。\n     */\n    int cache_allowed = firmware_supported(conn);\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "\n    if (strcmp(url, ROUTE_INSTALL) == 0) {\n        /* Called by the installer page once the AppCache is fully cached. The\n         * homescreen app is only installed/updated now — never on startup —\n         * so a shortcut is never created for a partial cache. On failure the\n         * server stays up and the page tells the user to re-run the installer. */\n        int err = installer_install_app_if_needed();\n        if (err == 0) {\n",
+   "new": "\n    if (strcmp(url, ROUTE_INSTALL) == 0) {\n        /* AppCache 缓存满之后由安装器页面调这里。主屏幕应用只在这时安装/更新，\n         * 启动阶段绝不做，所以不会给半个缓存建快捷方式。失败的话服务继续开着，\n         * 页面上会提示用户重新运行安装器。 */\n        int err = installer_install_app_if_needed();\n        if (err == 0) {\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "        int err = installer_install_app_if_needed();\n        if (err == 0) {\n            installer_log(\"[WKALI] App installed. Stopping server...\\n\");\n            resp = MHD_create_response_from_buffer(strlen(\"OK\"), (void *)\"OK\",\n                                                   MHD_RESPMEM_PERSISTENT);\n",
+   "new": "        int err = installer_install_app_if_needed();\n        if (err == 0) {\n            installer_log(\"[WKALI] 应用已安装，正在停止服务…\\n\");\n            resp = MHD_create_response_from_buffer(strlen(\"OK\"), (void *)\"OK\",\n                                                   MHD_RESPMEM_PERSISTENT);\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "            atomic_store(&http_keep_running, 0);\n        } else {\n            installer_log(\"[WKALI] App install failed (%d). Staying up.\\n\", err);\n            const char *fail = \"Install failed\";\n            resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,\n",
+   "new": "            atomic_store(&http_keep_running, 0);\n        } else {\n            installer_log(\"[WKALI] 应用安装失败（%d），服务继续运行。\\n\", err);\n            const char *fail = \"Install failed\";\n            resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "        }\n    } else if (strcmp(url, ROUTE_EXIT) == 0) {\n        installer_log(\"[WKALI] Exit requested by client. Stopping server...\\n\");\n        resp = MHD_create_response_from_buffer(2, (void *)\"OK\",\n                                               MHD_RESPMEM_PERSISTENT);\n",
+   "new": "        }\n    } else if (strcmp(url, ROUTE_EXIT) == 0) {\n        installer_log(\"[WKALI] 客户端请求退出，正在停止服务…\\n\");\n        resp = MHD_create_response_from_buffer(2, (void *)\"OK\",\n                                               MHD_RESPMEM_PERSISTENT);\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "        if (logs) {\n            size_t copied = installer_wait_logs(&pos, logs, 16384);\n            /* Append the new pos as an HTTP header so the client knows */\n            resp = MHD_create_response_from_buffer(copied, (void *)logs, MHD_RESPMEM_MUST_FREE);\n            char pos_hdr[64];\n",
+   "new": "        if (logs) {\n            size_t copied = installer_wait_logs(&pos, logs, 16384);\n            /* 把新的偏移量作为 HTTP 头带上，客户端才知道进度 */\n            resp = MHD_create_response_from_buffer(copied, (void *)logs, MHD_RESPMEM_MUST_FREE);\n            char pos_hdr[64];\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "        int err = installer_clear_webkit_data();\n        if (err == 0) {\n            installer_log(\"[WKALI] WebKit data cleared successfully. Will re-launch browser.\\n\");\n            simulate_on_clear_success();\n            resp = MHD_create_response_from_buffer(2, (void *)\"OK\",\n",
+   "new": "        int err = installer_clear_webkit_data();\n        if (err == 0) {\n            installer_log(\"[WKALI] WebKit 数据已清除，即将重启浏览器。\\n\");\n            simulate_on_clear_success();\n            resp = MHD_create_response_from_buffer(2, (void *)\"OK\",\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "            atomic_store(&webkit_data_cleared, 1);\n        } else {\n            installer_log(\"[WKALI] WebKit data clear failed.\\n\");\n            const char *fail = \"Clear failed\";\n            resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,\n",
+   "new": "            atomic_store(&webkit_data_cleared, 1);\n        } else {\n            installer_log(\"[WKALI] WebKit 数据清除失败。\\n\");\n            const char *fail = \"Clear failed\";\n            resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "        const FileEntry *entry = registry_lookup(url);\n        if (entry) {\n            /* Keep repeated root requests and log polling out of the on-screen\n             * log; retain /index.html to show its explicit cache download. */\n            if (strcmp(url, ROUTE_INDEX) != 0 && strcmp(url, \"/logs\") != 0) {\n                installer_log(\"[HTTP] Serving %s (size: %u)\\n\", url, entry->size);\n",
+   "new": "        const FileEntry *entry = registry_lookup(url);\n        if (entry) {\n            /* 重复的根路径请求和日志轮询不写进屏幕上的日志；\n             * /index.html 保留，用来显示它那次明确的缓存下载。 */\n            if (strcmp(url, ROUTE_INDEX) != 0 && strcmp(url, \"/logs\") != 0) {\n                installer_log(\"[HTTP] 正在提供 %s（大小：%u）\\n\", url, entry->size);\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "\n            if (entry->compressed) {\n                /* Inflate the raw-DEFLATE blob (installer/common/inflate.c, vendored puff)\n                 * into a fresh heap buffer; MHD frees it with MUST_FREE. */\n                decompressed = malloc(entry->orig_size + 1);\n                if (!decompressed) {\n",
+   "new": "\n            if (entry->compressed) {\n                /* 把这段 raw DEFLATE 数据解开（installer/common/inflate.c，内置的 puff）\n                 * 放到新的堆缓冲里；交给 MHD 用 MUST_FREE 释放。 */\n                decompressed = malloc(entry->orig_size + 1);\n                if (!decompressed) {\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "\n\n            /* Test simulation hook (no-op unless compiled with SIMULATE=1|2) */\n            simulate_corrupt_manifest(url, &payload, &payload_size, &mem_mode);\n\n",
+   "new": "\n\n            /* 测试用的模拟钩子（不编 SIMULATE=1|2 时什么都不做） */\n            simulate_corrupt_manifest(url, &payload, &payload_size, &mem_mode);\n\n"
+  },
+  {
+   "file": "src/http_server.c",
+   "old": "            simulate_corrupt_manifest(url, &payload, &payload_size, &mem_mode);\n\n            /* Removing the manifest attribute stops AppCache from starting\n             * on unsupported firmwares. */\n            if (entry_page && !cache_allowed) {\n                char *copy = malloc(payload_size + 64);\n",
+   "new": "            simulate_corrupt_manifest(url, &payload, &payload_size, &mem_mode);\n\n            /* 去掉 manifest 属性，AppCache 在不支持的固件上就不会启动。 */\n            if (entry_page && !cache_allowed) {\n                char *copy = malloc(payload_size + 64);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "/*\n * WebKit Autoloader Installer - Main Entry Point\n *\n * This is a native PS5 ELF that starts a temporary HTTP server, opens the\n",
+   "new": "/*\n * WebKit Autoloader 安装器 —— 主入口\n *\n * 这是一个原生 PS5 ELF：起一个临时 HTTP 服务，打开浏览器去缓存页面（或一组页面），\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": " *\n * 这是一个原生 PS5 ELF：起一个临时 HTTP 服务，打开浏览器去缓存页面（或一组页面），\n * browser to cache a page (or set of pages), installs the homescreen shortcut\n * once the cache is complete (via the /install route), then exits. On\n * subsequent launches from the homescreen, the cached content loads offline.\n *\n * This file handles: process init, signal setup, MHD lifecycle, shutdown.\n",
+   "new": " *\n * 这是一个原生 PS5 ELF：起一个临时 HTTP 服务，打开浏览器去缓存页面（或一组页面），\n * 缓存完成后（走 /install 路由）装上主屏幕快捷方式，然后自己退出。\n * 之后从主屏幕启动时，直接用离线缓存的内容。\n *\n * 这个文件负责：进程初始化、信号处理、MHD 生命周期、退出。\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "\n    if (!(buf = malloc(buf_size))) {\n        installer_log(\"[WKALI] malloc failed\\n\");\n        return -1;\n    }\n",
+   "new": "\n    if (!(buf = malloc(buf_size))) {\n        installer_log(\"[WKALI] 内存分配失败\\n\");\n        return -1;\n    }\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    }\n\n    /* KERN_PROC_ALL scan — raw offsets into FreeBSD 12's struct kinfo_proc\n     * as exposed by the PS5 kernel: ki_pid at offset 72, ki_tdname at 447\n     * (matches the layout used by the ps5-payload-dev SDK's klib). These\n     * are ABI-specific; re-check if the kernel struct ever changes. */\n    for (uint8_t *ptr = buf; ptr < (buf + buf_size);) {\n        int ki_structsize = *(int *)ptr;\n",
+   "new": "    }\n\n    /* KERN_PROC_ALL 扫描 —— 直接按 FreeBSD 12 的 struct kinfo_proc 偏移取值\n     * （PS5 内核暴露的那套）：ki_pid 在 72，ki_tdname 在 447\n     * （与 ps5-payload-dev SDK 里 klib 的布局一致）。这些偏移是 ABI 相关的，\n     * 内核结构一变就要重新核对。 */\n    for (uint8_t *ptr = buf; ptr < (buf + buf_size);) {\n        int ki_structsize = *(int *)ptr;\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "}\n\n/* PS5 System Calls (Internal) */\nextern int sceNetCtlInit();\nextern int sceUserServiceInitialize(void *);\n",
+   "new": "}\n\n/* PS5 系统调用（内部用） */\nextern int sceNetCtlInit();\nextern int sceUserServiceInitialize(void *);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    syscall(SYS_thr_set_name, -1, WKALI_THREAD_NAME);\n\n    /* Kill previous installer instances */\n    while ((pid = find_pid(WKALI_THREAD_NAME)) > 0) {\n        if (kill(pid, SIGKILL)) {\n",
+   "new": "    syscall(SYS_thr_set_name, -1, WKALI_THREAD_NAME);\n\n    /* 结束掉之前残留的安装器进程 */\n    while ((pid = find_pid(WKALI_THREAD_NAME)) > 0) {\n        if (kill(pid, SIGKILL)) {\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    while ((pid = find_pid(WKALI_THREAD_NAME)) > 0) {\n        if (kill(pid, SIGKILL)) {\n            installer_log(\"[WKALI] kill failed\\n\");\n            return EXIT_FAILURE;\n        }\n",
+   "new": "    while ((pid = find_pid(WKALI_THREAD_NAME)) > 0) {\n        if (kill(pid, SIGKILL)) {\n            installer_log(\"[WKALI] 结束进程失败\\n\");\n            return EXIT_FAILURE;\n        }\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    }\n\n    installer_log(\"[WKALI] WebKit Autoloader Installer v%s by PLK (built %s) starting on port %d...\\n\",\n                   WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);\n\n",
+   "new": "    }\n\n    installer_log(\"[WKALI] WebKit Autoloader 安装器 v%s（PLK 构建，%s）正在端口 %d 启动…\\n\",\n                   WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);\n\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "                   WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);\n\n    /* Initialize PS5 System Services */\n    int err;\n    if ((err = sceNetCtlInit()) == 0) {\n",
+   "new": "                   WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);\n\n    /* 初始化 PS5 系统服务 */\n    int err;\n    if ((err = sceNetCtlInit()) == 0) {\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    int err;\n    if ((err = sceNetCtlInit()) == 0) {\n        installer_log(\"[WKALI] Network Controller initialized.\\n\");\n    } else {\n        installer_log(\"[WKALI] sceNetCtlInit failed: 0x%08X\\n\", err);\n",
+   "new": "    int err;\n    if ((err = sceNetCtlInit()) == 0) {\n        installer_log(\"[WKALI] 网络控制器已初始化。\\n\");\n    } else {\n        installer_log(\"[WKALI] sceNetCtlInit 失败：0x%08X\\n\", err);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    int user_prio = 256;\n    if ((err = sceUserServiceInitialize(&user_prio)) == 0) {\n        installer_log(\"[WKALI] User Service initialized.\\n\");\n    } else {\n        installer_log(\"[WKALI] sceUserServiceInitialize failed: 0x%08X\\n\", err);\n",
+   "new": "    int user_prio = 256;\n    if ((err = sceUserServiceInitialize(&user_prio)) == 0) {\n        installer_log(\"[WKALI] 用户服务已初始化。\\n\");\n    } else {\n        installer_log(\"[WKALI] sceUserServiceInitialize 失败：0x%08X\\n\", err);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    }\n\n    /* The homescreen app is installed/updated only AFTER the browser has\n     * finished caching (via the /install route), so a shortcut is never\n     * created for a partial cache. Nothing app-related happens at startup. */\n    signal(SIGPIPE, SIG_IGN);\n    signal(SIGHUP, SIG_IGN);\n",
+   "new": "    }\n\n    /* 主屏幕应用只在浏览器缓存完成之后（走 /install 路由）才安装/更新，\n     * 所以绝不会为一个不完整的缓存建快捷方式。启动阶段不做任何与应用相关的事。 */\n    signal(SIGPIPE, SIG_IGN);\n    signal(SIGHUP, SIG_IGN);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    signal(SIGTERM, SIG_IGN);\n\n    /* Start the MHD daemon using a thread pool to handle concurrent AppCache requests. */\n    daemon = MHD_start_daemon(MHD_USE_INTERNAL_POLLING_THREAD | MHD_USE_DEBUG,\n                              WKALI_PORT, NULL, NULL, &http_on_request,\n",
+   "new": "    signal(SIGTERM, SIG_IGN);\n\n    /* 用线程池起 MHD 守护进程，应付并发的 AppCache 请求。 */\n    daemon = MHD_start_daemon(MHD_USE_INTERNAL_POLLING_THREAD | MHD_USE_DEBUG,\n                              WKALI_PORT, NULL, NULL, &http_on_request,\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "\n    if (NULL == daemon) {\n        installer_log(\"[WKALI] Failed to start HTTP daemon!\\n\");\n        installer_notify(\"WebKit Autoloader Installer: Error\\nHTTP server failed to start\");\n        return 1;\n    }\n",
+   "new": "\n    if (NULL == daemon) {\n        installer_log(\"[WKALI] HTTP 服务启动失败！\\n\");\n        installer_notify(\"WebKit Autoloader 安装器：出错了\\nHTTP 服务启动失败\");\n        return 1;\n    }\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    }\n\n    installer_log(\"[WKALI] Server running. Waiting for the browser to cache content...\\n\");\n\n    /* Query foreground user ID to pass to the frontend URL so the UI can\n",
+   "new": "    }\n\n    installer_log(\"[WKALI] 服务已运行，等待浏览器缓存内容…\\n\");\n\n    /* 取当前前台用户 ID 拼进前端 URL，界面里的提示才能显示\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "\n    /* 取当前前台用户 ID 拼进前端 URL，界面里的提示才能显示\n     * display the exact /user/home/<userid>/webkit/shell/ path in prompts. */\n    int uid = -1;\n    char uid_param[32] = \"\";\n",
+   "new": "\n    /* 取当前前台用户 ID 拼进前端 URL，界面里的提示才能显示\n     * 正确的 /user/home/<userid>/webkit/shell/ 路径。 */\n    int uid = -1;\n    char uid_param[32] = \"\";\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    }\n\n    /* Launch the browser at a versioned URL so the old AppCache master entry\n     * for \"/\" is never served from the previous install. */\n    char browser_url[256];\n    snprintf(browser_url, sizeof(browser_url),\n",
+   "new": "    }\n\n    /* 用带版本号的 URL 打开浏览器，这样 \"/\" 这个旧的 AppCache 主条目\n     * 不会被上一次安装的内容顶掉。 */\n    char browser_url[256];\n    snprintf(browser_url, sizeof(browser_url),\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    ps5_launch_browser(browser_url);\n\n    /* Main loop — runs until /install succeeds (which also installs the\n     * homescreen app) and sets http_keep_running to 0 */\n    int webkit_clear_attempts = 0;\n\n",
+   "new": "    ps5_launch_browser(browser_url);\n\n    /* 主循环 —— 一直转，直到 /install 成功（同时装好主屏幕应用）\n     * 并把 http_keep_running 置 0 */\n    int webkit_clear_attempts = 0;\n\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "\n    while (atomic_load(&http_keep_running)) {\n        /* Check if the frontend requested a WebKit data clear */\n        if (atomic_load(&webkit_data_cleared)) {\n            atomic_store(&webkit_data_cleared, 0);\n",
+   "new": "\n    while (atomic_load(&http_keep_running)) {\n        /* 看前端是不是请求了清除 WebKit 数据 */\n        if (atomic_load(&webkit_data_cleared)) {\n            atomic_store(&webkit_data_cleared, 0);\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "\n            if (webkit_clear_attempts <= 1) {\n                /* Give the HTTP response time to flush before re-launching */\n                usleep(500000);\n                installer_log(\"[WKALI] Re-launching browser after WebKit data clear (attempt %d)...\\n\",\n",
+   "new": "\n            if (webkit_clear_attempts <= 1) {\n                /* 重新拉起浏览器之前，先给 HTTP 响应一点时间发完 */\n                usleep(500000);\n                installer_log(\"[WKALI] 清除 WebKit 数据后正在重启浏览器（第 %d 次）…\\n\",\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "                ps5_launch_browser(retry_url);\n            } else {\n                installer_log(\"[WKALI] WebKit clear already attempted %d time(s), not re-launching.\\n\",\n                          webkit_clear_attempts);\n            }\n",
+   "new": "                ps5_launch_browser(retry_url);\n            } else {\n                installer_log(\"[WKALI] 已尝试清除 WebKit 数据 %d 次，不再重启浏览器。\\n\",\n                          webkit_clear_attempts);\n            }\n"
+  },
+  {
+   "file": "src/main.c",
+   "old": "    installer_log_wakeup();\n\n    /* Give the /logs thread half a second to wake up and flush the final logs \n     * over the network before we aggressively kill the MHD daemon and all sockets. */\n    usleep(500000); \n\n",
+   "new": "    installer_log_wakeup();\n\n    /* 在强杀 MHD 守护进程和所有 socket 之前，给 /logs 线程半秒钟醒来，\n     * 把最后几行日志从网络发出去。 */\n    usleep(500000); \n\n"
+  },
+  {
+   "file": "tools/build_cache_corruption_test_elfs.sh",
+   "old": "#!/bin/bash\n# Build test ELFs that simulate a corrupted WebKit AppCache.\n#\n# Produces:\n",
+   "new": "#!/bin/bash\n# 构建用来模拟 WebKit AppCache 损坏的测试 ELF。\n#\n# 产物：\n"
+  },
+  {
+   "file": "tools/build_cache_corruption_test_elfs.sh",
+   "old": "#\n# 产物：\n#   installer-simulate-once.elf   - every cache download fails until the user\n#                                   confirms \"Clear WebKit Data & Retry\", then\n#                                   the post-clear retry succeeds (tests the\n#                                   full repair flow end to end)\n#   installer-simulate-always.elf - every cache download always fails, so the\n#                                   retry also errors (tests the terminal\n#                                   \"Cache issue persists\" path)\n#\n# The build ends with a normal (SIMULATE=0) installer.elf restored.\n",
+   "new": "#\n# 产物：\n#   installer-simulate-once.elf   —— 所有缓存下载都失败，直到用户点\n#                                   \"清除 WebKit 数据并重试\"；清完之后这一次\n#                                   会成功（把整条修复流程从头到尾跑一遍）\n#   installer-simulate-always.elf —— 缓存下载永远失败，重试也报错\n#                                   （测\"问题依旧\"这个终态分支）\n#\n# 结束时会把正常的（SIMULATE=0）installer.elf 还原回去。\n"
+  },
+  {
+   "file": "tools/build_cache_corruption_test_elfs.sh",
+   "old": "# 结束时会把正常的（SIMULATE=0）installer.elf 还原回去。\n#\n# Usage from the repo root:\n#   bash tools/build_cache_corruption_test_elfs.sh\n# or inside the SDK container:\n",
+   "new": "# 结束时会把正常的（SIMULATE=0）installer.elf 还原回去。\n#\n# 在仓库根目录用：\n#   bash tools/build_cache_corruption_test_elfs.sh\n# 或者在 SDK 容器里：\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "    build_time = args.build_time or version_info[\"build_time\"]\n\n    # 1. Clean / create destination directories. Removing the whole prior tree\n    # is essential when a runtime drops assets (for example the retired Lua layer),\n    # otherwise AppCache would silently keep packaging stale files.\n    if os.path.isdir(output_dir):\n        shutil.rmtree(output_dir)\n",
+   "new": "    build_time = args.build_time or version_info[\"build_time\"]\n\n    # 1. 清空并重建目标目录。运行时如果砍掉了资源（比如已经下线的 Lua 层），\n    # 必须把旧目录整棵删掉，否则 AppCache 会悄悄把过时文件一起打进去。\n    if os.path.isdir(output_dir):\n        shutil.rmtree(output_dir)\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "    os.makedirs(os.path.join(output_dir, \"vendor\", \"wobkot\"), exist_ok=True)\n\n    # 2. Copy modular engine files from remote-loader\n    copy_tree(os.path.join(loader_dir, \"src\"), os.path.join(output_dir, \"src\"))\n    copy_tree(os.path.join(loader_dir, \"offsets\"), os.path.join(output_dir, \"offsets\"))\n",
+   "new": "    os.makedirs(os.path.join(output_dir, \"vendor\", \"wobkot\"), exist_ok=True)\n\n    # 2. 从 remote-loader 拷模块化引擎文件\n    copy_tree(os.path.join(loader_dir, \"src\"), os.path.join(output_dir, \"src\"))\n    copy_tree(os.path.join(loader_dir, \"offsets\"), os.path.join(output_dir, \"offsets\"))\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "            os.unlink(retired)\n\n    # 3. Copy shared binaries\n    if args.elfldr_bin and os.path.exists(args.elfldr_bin):\n        for name in os.listdir(os.path.join(output_dir, \"shared\")):\n",
+   "new": "            os.unlink(retired)\n\n    # 3. 拷共享二进制\n    if args.elfldr_bin and os.path.exists(args.elfldr_bin):\n        for name in os.listdir(os.path.join(output_dir, \"shared\")):\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "        shutil.copy2(args.payload_bin, os.path.join(output_dir, args.payload_name))\n\n    # 4. Copy payloads\n    relapse_src = os.path.join(loader_dir, \"payloads\", \"relapse.js\")\n    shutil.copy2(relapse_src, os.path.join(output_dir, \"payloads\", \"relapse.js\"))\n",
+   "new": "        shutil.copy2(args.payload_bin, os.path.join(output_dir, args.payload_name))\n\n    # 4. 拷 payload\n    relapse_src = os.path.join(loader_dir, \"payloads\", \"relapse.js\")\n    shutil.copy2(relapse_src, os.path.join(output_dir, \"payloads\", \"relapse.js\"))\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "    shutil.copy2(os.path.join(repo_root, \"payloads\", \"autoloader.js\"), os.path.join(output_dir, \"payloads\", \"autoloader.js\"))\n\n    # 5. Copy frontend appearance\n    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"style.css\"), os.path.join(output_dir, \"style.css\"))\n    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"app.js\"), os.path.join(output_dir, \"app.js\"))\n",
+   "new": "    shutil.copy2(os.path.join(repo_root, \"payloads\", \"autoloader.js\"), os.path.join(output_dir, \"payloads\", \"autoloader.js\"))\n\n    # 5. 拷前端外观资源\n    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"style.css\"), os.path.join(output_dir, \"style.css\"))\n    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"app.js\"), os.path.join(output_dir, \"app.js\"))\n"
+  },
+  {
+   "file": "tools/build_modular_page.py",
+   "old": "    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"app.js\"), os.path.join(output_dir, \"app.js\"))\n\n    # 6. Generate index.html from template\n    template_path = os.path.join(repo_root, \"frontend\", \"autoloader\", \"index.html\")\n    with open(template_path, \"r\", encoding=\"utf-8\") as f:\n",
+   "new": "    shutil.copy2(os.path.join(repo_root, \"frontend\", \"autoloader\", \"app.js\"), os.path.join(output_dir, \"app.js\"))\n\n    # 6. 由模板生成 index.html\n    template_path = os.path.join(repo_root, \"frontend\", \"autoloader\", \"index.html\")\n    with open(template_path, \"r\", encoding=\"utf-8\") as f:\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "#!/usr/bin/env bash\n# Download pinned elfldr and unified-autoloader release assets for the HTML build.\n# Assets and verified digest sidecars are cached under build/deps/.\nset -euo pipefail\n\n",
+   "new": "#!/usr/bin/env bash\n# 为 HTML 构建下载固定版本的 elfldr 和 unified-autoloader 发行资产。\n# 资产和校验过的摘要文件都缓存在 build/deps/ 下。\nset -euo pipefail\n\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "ROOT=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"\n\n# Shared elfldr (same ELF across all exploit chains)\nELFLDR_SUBMODULE=\"$ROOT/third_party/ps5-elfldr\"\nELFLDR_REPO=\"itsPLK/ps5-elfldr\"\n",
+   "new": "ROOT=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)\"\n\n# 共享的 elfldr（所有漏洞链用的是同一个 ELF）\nELFLDR_SUBMODULE=\"$ROOT/third_party/ps5-elfldr\"\nELFLDR_REPO=\"itsPLK/ps5-elfldr\"\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "ELFLDR_DEST=\"$ROOT/build/deps/elfldr.elf\"\n\n# Bundled autoload payload\nPAYLOAD_SUBMODULE=\"$ROOT/third_party/ps5-unified-autoloader\"\nPAYLOAD_REPO=\"itsPLK/ps5-unified-autoloader\"\n",
+   "new": "ELFLDR_DEST=\"$ROOT/build/deps/elfldr.elf\"\n\n# 一起打包的 autoload payload\nPAYLOAD_SUBMODULE=\"$ROOT/third_party/ps5-unified-autoloader\"\nPAYLOAD_REPO=\"itsPLK/ps5-unified-autoloader\"\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "PAYLOAD_DEST=\"$ROOT/build/deps/autoload.elf\"\n\n# Fetch the pinned release, verify the payload, and download it if needed.\n# Exit codes: 0 = asset ready, 3 = already present and verified.\ndownload_release() {\n    local repo=\"$1\" tag=\"$2\" dest=\"$3\"\n",
+   "new": "PAYLOAD_DEST=\"$ROOT/build/deps/autoload.elf\"\n\n# 取固定版本的发行版，校验 payload，需要的话再下载。\n# 退出码：0 = 资产已就绪，3 = 本来就在且校验通过。\ndownload_release() {\n    local repo=\"$1\" tag=\"$2\" dest=\"$3\"\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "\nrepo, tag, dest = sys.argv[1], sys.argv[2], sys.argv[3]\nsidecar = dest + \".sha256\"  # \"<tag> <sha256>\" cached after a successful verify\n\ndef sha256_of(path):\n",
+   "new": "\nrepo, tag, dest = sys.argv[1], sys.argv[2], sys.argv[3]\nsidecar = dest + \".sha256\"  # 校验通过后缓存 \"<tag> <sha256>\"\n\ndef sha256_of(path):\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "    return h.hexdigest()\n\n# Offline fast path: asset + sidecar from a previous successful run.\nif os.path.isfile(dest) and os.path.isfile(sidecar):\n    with open(sidecar) as f:\n",
+   "new": "    return h.hexdigest()\n\n# 离线快路径：上次成功跑过留下的资产 + 摘要文件。\nif os.path.isfile(dest) and os.path.isfile(sidecar):\n    with open(sidecar) as f:\n"
+  },
+  {
+   "file": "tools/download_deps.sh",
+   "old": "digest = digest.split(\":\", 1)[-1] if \":\" in digest else digest\n\n# Already downloaded and matching the pinned release? Just cache the digest.\nif os.path.isfile(dest) and digest and sha256_of(dest) == digest:\n    with open(sidecar, \"w\") as f:\n",
+   "new": "digest = digest.split(\":\", 1)[-1] if \":\" in digest else digest\n\n# 已经下过且和固定版本对得上？那就只缓存摘要。\nif os.path.isfile(dest) and digest and sha256_of(dest) == digest:\n    with open(sidecar, \"w\") as f:\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "\n\n# Compress embedded files with raw DEFLATE (no zlib header), matching the\n# vendored puff.c inflater in remote-loader's installer/common. This roughly halves the registry\n# and keeps the installer ELF small. Files that would not shrink are stored\n# uncompressed instead.\ndef compress_entry(data):\n    if len(data) < 64:\n",
+   "new": "\n\n# 内嵌文件用 raw DEFLATE 压缩（不带 zlib 头），和 remote-loader\n# installer/common 里内置的 puff.c 解压器对应。这样注册表能小一半左右，\n# 安装器 ELF 也就小。压不下去的文件就原样存。\ndef compress_entry(data):\n    if len(data) < 64:\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "    ]\n\n    # Fall back to <dir>/index.html for each subdirectory that has one\n    # (e.g. \"/app/ /app/index.html\" from the pointer, and\n    # \"/app/<version>/ /app/<version>/index.html\"), so cached apps work offline.\n    paths = {path for path, _ in files}\n    for path in sorted(paths):\n",
+   "new": "    ]\n\n    # 每个有 index.html 的子目录都补一条 <目录>/index.html 的别名\n    # （比如指针页的 \"/app/ /app/index.html\"，以及\n    # \"/app/<version>/ /app/<version>/index.html\"），离线时缓存的应用才能打开。\n    paths = {path for path, _ in files}\n    for path in sorted(paths):\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "    marker_path = app_dir + \"/__complete__\"\n\n    # The __complete__ completeness marker lives in the versioned app dir and is\n    # listed LAST in the AppCache manifest. Its content is the full version; the\n    # pointer page verifies it before redirecting into the directory.\n    marker_full = os.path.join(dist_dir, marker_path.lstrip(\"/\"))\n    os.makedirs(os.path.dirname(marker_full), exist_ok=True)\n",
+   "new": "    marker_path = app_dir + \"/__complete__\"\n\n    # 完整性标记 __complete__ 放在带版本号的应用目录里，\n    # 在 AppCache 清单里排在最后。内容是完整版本号；\n    # 指针页跳进那个目录之前会先校验它。\n    marker_full = os.path.join(dist_dir, marker_path.lstrip(\"/\"))\n    os.makedirs(os.path.dirname(marker_full), exist_ok=True)\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "        f.write(version)\n\n    # Files that carry the version/badge and get the placeholders replaced:\n    # installer page at the dist root, and the versioned autoloader app index.\n    versioned_paths = (\"/index.html\", app_dir + \"/index.html\")\n\n",
+   "new": "        f.write(version)\n\n    # 需要替换版本号/时间占位符的文件：\n    # dist 根目录的安装器页，以及带版本号的 autoloader 应用首页。\n    versioned_paths = (\"/index.html\", app_dir + \"/index.html\")\n\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "    files.sort(key=lambda f: f[0])\n\n    # Write cache.appcache into the dist dir and include it in the registry\n    manifest_path = os.path.join(dist_dir, \"cache.appcache\")\n    with open(manifest_path, \"w\") as f:\n",
+   "new": "    files.sort(key=lambda f: f[0])\n\n    # 把 cache.appcache 写进 dist 目录，并登记进注册表\n    manifest_path = os.path.join(dist_dir, \"cache.appcache\")\n    with open(manifest_path, \"w\") as f:\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "    files.sort(key=lambda f: f[0])\n\n    # Header\n    with open(header_out, \"w\") as out:\n        out.write(\"/* Auto-generated by tools/gen_file_registry.py - do not edit. */\\n\")\n",
+   "new": "    files.sort(key=lambda f: f[0])\n\n    # 头文件部分\n    with open(header_out, \"w\") as out:\n        out.write(\"/* Auto-generated by tools/gen_file_registry.py - do not edit. */\\n\")\n"
+  },
+  {
+   "file": "tools/gen_file_registry.py",
+   "old": "        out.write(\"#endif /* FILE_REGISTRY_H */\\n\")\n\n    # Source\n    with open(source_out, \"w\") as out:\n        out.write(\"/* Auto-generated by tools/gen_file_registry.py - do not edit. */\\n\")\n",
+   "new": "        out.write(\"#endif /* FILE_REGISTRY_H */\\n\")\n\n    # 源文件部分\n    with open(source_out, \"w\") as out:\n        out.write(\"/* Auto-generated by tools/gen_file_registry.py - do not edit. */\\n\")\n"
+  },
+  {
+   "file": "tools/gen_icons.py",
+   "old": "\nVIEWBOX = 1024\nART_RADIUS = 510.04  # outermost extent of the master art (ring reaches y=1022.08)\nPAD_FRACTION = 0.1\nSCALE = (1.0 - 2.0 * PAD_FRACTION) * (VIEWBOX / 2.0) / ART_RADIUS\n",
+   "new": "\nVIEWBOX = 1024\nART_RADIUS = 510.04  # 主视觉的最外半径（外圈顶到 y=1022.08）\nPAD_FRACTION = 0.1\nSCALE = (1.0 - 2.0 * PAD_FRACTION) * (VIEWBOX / 2.0) / ART_RADIUS\n"
+  },
+  {
+   "file": "tools/gen_icons.py",
+   "old": "            f.write(wrapper)\n\n        # PS5 homescreen icon (512x512) and Windows .exe icon (16-256px)\n        with open(ICON0, \"wb\") as f:\n            f.write(render(wrapper_path, 512))\n",
+   "new": "            f.write(wrapper)\n\n        # PS5 主屏幕图标（512×512）和 Windows .exe 图标（16–256px）\n        with open(ICON0, \"wb\") as f:\n            f.write(render(wrapper_path, 512))\n"
+  },
+  {
+   "file": "tools/gen_version.py",
+   "old": "\nUsage:\n    gen_version.py                 # (re)generate version header and app metadata\n    gen_version.py --print         # print the full version string\n    gen_version.py --page-config PATH  # emit standalone UI build information\n\"\"\"\n\n",
+   "new": "\nUsage:\n    gen_version.py                 # （重新）生成版本头与应用元数据\n    gen_version.py --print         # 打印完整版本串\n    gen_version.py --page-config PATH  # 输出 standalone 界面用的构建信息\n\"\"\"\n\n"
+  },
+  {
+   "file": "tools/gen_version.py",
+   "old": "    write_if_changed(HEADER, header_text(info).encode(\"utf-8\"))\n\n    # PS5 homescreen app metadata — title gets the base version (or the full\n    # custom version) so the app label reflects what was built.\n    with open(PARAM_TEMPLATE, \"rb\") as f:\n        param = f.read()\n",
+   "new": "    write_if_changed(HEADER, header_text(info).encode(\"utf-8\"))\n\n    # PS5 主屏幕应用的元数据 —— 标题带基础版本号（或完整的自定义版本），\n    # 这样应用名字就能反映实际构建的是哪一版。\n    with open(PARAM_TEMPLATE, \"rb\") as f:\n        param = f.read()\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "// Local checks for the final payload: stage the ELF and hand it to elfldr.\n// The selected exploit starts elfldr directly, so this payload does not require a\n// separately published api.krw handle.\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n",
+   "new": "// 对最后一段 payload 的本地检查：把 ELF 暂存好交给 elfldr。\n// 选中的漏洞利用会直接把 elfldr 起来，所以这段 payload 不需要\n// 另外发布的 api.krw 句柄。\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "        connections++;\n        assert.deepEqual(Array.from({ length: 8 }, (_, i) => memory.get(b.low + i)), [16, 2, 0x23, 0x3d, 127, 0, 0, 1]);\n        // The exploit brings elfldr up; options.loaderFails makes it never listen.\n        return pointer(options.loaderFails ? -1 : 0);\n      }\n",
+   "new": "        connections++;\n        assert.deepEqual(Array.from({ length: 8 }, (_, i) => memory.get(b.low + i)), [16, 2, 0x23, 0x3d, 127, 0, 0, 1]);\n        // 漏洞利用会把 elfldr 起起来；options.loaderFails 让它永远不监听。\n        return pointer(options.loaderFails ? -1 : 0);\n      }\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "\n(async () => {\n  // The happy path: the whole ELF arrives intact.\n  const ok = await run();\n  assert.ifError(ok.error);\n",
+   "new": "\n(async () => {\n  // 正常路径：整个 ELF 完整到达。\n  const ok = await run();\n  assert.ifError(ok.error);\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "  assert.deepEqual(ok.events, ['autoload.elf', 'map']);\n\n  // Custom named payload passed via payload args.\n  const custom = await run({ args: ['ps5-unified-autoloader-v0.1.6-e7093cd.elf'] });\n  assert.ifError(custom.error);\n",
+   "new": "  assert.deepEqual(ok.events, ['autoload.elf', 'map']);\n\n  // 通过 payload 参数传入自定义名字的 payload。\n  const custom = await run({ args: ['ps5-unified-autoloader-v0.1.6-e7093cd.elf'] });\n  assert.ifError(custom.error);\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "  assert.deepEqual(custom.events, ['ps5-unified-autoloader-v0.1.6-e7093cd.elf', 'map']);\n\n  // Input and mapping failures send nothing.\n  for (const options of [{ fetchFails: true }, { badElf: true }, { mmapFails: true }]) {\n    const result = await run(options);\n",
+   "new": "  assert.deepEqual(custom.events, ['ps5-unified-autoloader-v0.1.6-e7093cd.elf', 'map']);\n\n  // 输入与映射失败时一个字节都不发。\n  for (const options of [{ fetchFails: true }, { badElf: true }, { mmapFails: true }]) {\n    const result = await run(options);\n"
+  },
+  {
+   "file": "tools/test_autoload_payload.js",
+   "old": "  }\n\n  // Failures after the ELF is mapped must still clean up.\n  for (const options of [{ loaderFails: true }, { writeFails: true }]) {\n    const result = await run(options);\n",
+   "new": "  }\n\n  // ELF 映射之后的失败也必须清理干净。\n  for (const options of [{ loaderFails: true }, { writeFails: true }]) {\n    const result = await run(options);\n"
+  },
+  {
+   "file": "tools/test_elfldr_check.js",
+   "old": "// Exercise the real check payload through the upstream standalone queue runner.\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n",
+   "new": "// 用上游的 standalone 队列 runner 跑真实的检查 payload。\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n"
+  },
+  {
+   "file": "tools/test_elfldr_check.js",
+   "old": "  }\n\n  // A successful TCP connect stops both following payloads, sends nothing, and\n  // closes its socket even when the returned descriptor is zero.\n  for (const fd of [0, 12]) {\n    const result = await run({ listening: true, fd });\n",
+   "new": "  }\n\n  // TCP 连上就停掉后面两段 payload，一个字节都不发，\n  // 即使返回的描述符是 0 也要把 socket 关掉。\n  for (const fd of [0, 12]) {\n    const result = await run({ listening: true, fd });\n"
+  },
+  {
+   "file": "tools/test_elfldr_check.js",
+   "old": "  }\n\n  // Refusal allows the kernel exploit and autoload to run in order.\n  const absent = await run();\n  assert.equal(absent.summary.run, 3);\n",
+   "new": "  }\n\n  // 被拒绝时允许内核漏洞利用与 autoload 按序执行。\n  const absent = await run();\n  assert.equal(absent.summary.run, 3);\n"
+  },
+  {
+   "file": "tools/test_elfldr_check.js",
+   "old": "  assert.deepEqual(absent.calls.map(call => call.nr), [0x61, 0x62, 6]);\n\n  // An unexpected probe/cleanup failure must not lead to a blind kernel retry.\n  for (const options of [{ socketFails: true }, { connectThrows: true },\n    { closeThrows: true }, { closeFails: true },\n",
+   "new": "  assert.deepEqual(absent.calls.map(call => call.nr), [0x61, 0x62, 6]);\n\n  // 探测/清理出现意外失败时，不能导致盲目重试内核利用。\n  for (const options of [{ socketFails: true }, { connectThrows: true },\n    { closeThrows: true }, { closeFails: true },\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "// Exercise cache completion, failures, repair and the pointer without a PS5.\n//\n// The installer automatically caches the Wobkot page on supported firmwares.\n",
+   "new": "// 不用 PS5，跑一遍缓存完成、失败、修复和指针页。\n//\n// 在受支持的固件上，安装器会自动缓存 Wobkot 页面。\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "//\n// 在受支持的固件上，安装器会自动缓存 Wobkot 页面。\n// When the cache completes, the homescreen shortcut is installed and the pointer\n// routes to the single modular page.\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n",
+   "new": "//\n// 在受支持的固件上，安装器会自动缓存 Wobkot 页面。\n// 缓存完成后会安装主屏幕快捷方式，指针页\n// 跳到唯一那个模块化页面。\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "      setAttribute(key, value) { this[key] = String(value); },\n      removeAttribute(key) { delete this[key]; } }]));\n  // Seed the text the markup starts with, so a handler that writes nothing is\n  // distinguishable from one that writes the expected message.\n  nodes.status.textContent = 'Caching content...';\n  nodes.progress.hidden = false;\n",
+   "new": "      setAttribute(key, value) { this[key] = String(value); },\n      removeAttribute(key) { delete this[key]; } }]));\n  // 先用标记里的初始文案铺一遍，这样「什么都没写」的处理函数\n  // 才能和「写了预期文案」的区分开。\n  nodes.status.textContent = 'Caching content...';\n  nodes.progress.hidden = false;\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "    },\n    applicationCache: options.noCache ? undefined : {\n      // Real AppCache states. A re-run over an existing cache fires updateready\n      // without necessarily leaving the cache in UPDATEREADY, and swapCache()\n      // then throws InvalidStateError.\n      UNCACHED: 0, CHECKING: 1, DOWNLOADING: 2, UPDATEREADY: 4, CACHED: 5, OBSOLETE: 3,\n      status: options.status === undefined ? 4 : options.status,\n",
+   "new": "    },\n    applicationCache: options.noCache ? undefined : {\n      // 真实的 AppCache 状态。在已有缓存上重跑会触发 updateready，\n      // 但不一定让缓存停在 UPDATEREADY，接着 swapCache()\n      // 就抛 InvalidStateError。\n      UNCACHED: 0, CHECKING: 1, DOWNLOADING: 2, UPDATEREADY: 4, CACHED: 5, OBSOLETE: 3,\n      status: options.status === undefined ? 4 : options.status,\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "\n(async () => {\n  // 1. On supported firmware, cache completion is enough to install automatically.\n  for (const event of ['cached', 'noupdate', 'updateready']) {\n    for (const status of [4, 5]) {\n",
+   "new": "\n(async () => {\n  // 1. 受支持的固件上，缓存完成就足以自动安装。\n  for (const event of ['cached', 'noupdate', 'updateready']) {\n    for (const status of [4, 5]) {\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "      assert.equal(test.swaps(), event === 'updateready' && status === 4 ? 1 : 0,\n        event + ' at status ' + status + ': unexpected number of swaps');\n      assert.match(test.nodes.status.textContent, /Installed/);\n      assert.equal(test.nodes.status.className, 'success');\n      assert.equal(test.nodes.progress.className, 'success');\n",
+   "new": "      assert.equal(test.swaps(), event === 'updateready' && status === 4 ? 1 : 0,\n        event + ' at status ' + status + ': unexpected number of swaps');\n      assert.match(test.nodes.status.textContent, /安装完成/);\n      assert.equal(test.nodes.status.className, 'success');\n      assert.equal(test.nodes.progress.className, 'success');\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  }\n\n  // Successful install clears both pending and legacy exploit keys.\n  const rerun = setup('frontend/installer-page/index.html',\n    { fw: '11.00', seed: { wkal_exploit: 'legacy', wkal_pending: 'relapse' } });\n",
+   "new": "  }\n\n  // 安装成功会同时清掉 pending 与旧版遗留的 exploit 键。\n  const rerun = setup('frontend/installer-page/index.html',\n    { fw: '11.00', seed: { wkal_exploit: 'legacy', wkal_pending: 'relapse' } });\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert.equal(rerun.saved.get('wkal_exploit'), undefined, 'legacy exploit key must be cleared');\n\n  // 2. On bare load, caching starts immediately without user prompt or clicks.\n  const bare = setup('frontend/installer-page/index.html', { fw: '11.00' });\n  assert(Object.keys(bare.listeners).length > 0, 'caching must start immediately on supported firmware');\n",
+   "new": "  assert.equal(rerun.saved.get('wkal_exploit'), undefined, 'legacy exploit key must be cleared');\n\n  // 2. 裸加载就开始缓存，不需要用户确认或点击。\n  const bare = setup('frontend/installer-page/index.html', { fw: '11.00' });\n  assert(Object.keys(bare.listeners).length > 0, 'caching must start immediately on supported firmware');\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert.match(bare.nodes.logContainer.textContent, /Caching content/);\n\n  // 3. Unsupported firmware refuses outright and signals /exit to the server\n  const unsupported = setup('frontend/installer-page/index.html', { fw: '2.50' });\n  assert.match(unsupported.nodes.status.textContent, /Unsupported/);\n",
+   "new": "  assert.match(bare.nodes.logContainer.textContent, /Caching content/);\n\n  // 3. 不支持的固件直接拒绝，并给服务端发 /exit\n  const unsupported = setup('frontend/installer-page/index.html', { fw: '2.50' });\n  assert.match(unsupported.nodes.status.textContent, /不支持的固件/);\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert(unsupported.requests.includes('/exit'), 'unsupported firmware must signal /exit');\n\n  // Desktop preview testing via ?fw= parameter:\n  const desktopUnsupported = setup('frontend/installer-page/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });\n  assert.match(desktopUnsupported.nodes.status.textContent, /Unsupported/);\n",
+   "new": "  assert(unsupported.requests.includes('/exit'), 'unsupported firmware must signal /exit');\n\n  // 通过 ?fw= 参数做桌面预览测试：\n  const desktopUnsupported = setup('frontend/installer-page/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });\n  assert.match(desktopUnsupported.nodes.status.textContent, /不支持的固件/);\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert(desktopUnsupported.requests.includes('/exit'));\n\n  // 4. Failed install reports error and offers repair.\n  const failed = runInstaller({ requestFails: true });\n  failed.listeners.cached();\n",
+   "new": "  assert(desktopUnsupported.requests.includes('/exit'));\n\n  // 4. 安装失败要报错并提供修复。\n  const failed = runInstaller({ requestFails: true });\n  failed.listeners.cached();\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert.equal(failed.nodes.repair.hidden, false);\n\n  // 5. Progress is reported, and never claims 100% before the cache is complete.\n  const meter = runInstaller();\n  meter.listeners.progress({ loaded: 1, total: 4 });\n",
+   "new": "  assert.equal(failed.nodes.repair.hidden, false);\n\n  // 5. 进度要上报，缓存没完成之前绝不能说 100%。\n  const meter = runInstaller();\n  meter.listeners.progress({ loaded: 1, total: 4 });\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  assert.equal(meter.nodes.percent.textContent, '100%');\n\n  // 6. A download that finishes but whose marker does not match is a real failure.\n  for (const options of [{ incomplete: true }, { requestFails: true }]) {\n    const test = runInstaller(options);\n",
+   "new": "  assert.equal(meter.nodes.percent.textContent, '100%');\n\n  // 6. 下载跑完但标记对不上，就是真失败。\n  for (const options of [{ incomplete: true }, { requestFails: true }]) {\n    const test = runInstaller(options);\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  }\n\n  // 7. An error during a download is corruption; one during the check is not, and\n  // neither may be silent.\n  const during = runInstaller();\n  during.listeners.downloading();\n",
+   "new": "  }\n\n  // 7. 下载阶段出错算缓存损坏，检查阶段出错不算，\n  // 但两者都不能静默。\n  const during = runInstaller();\n  during.listeners.downloading();\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "        quiet.listeners.cached();\n        await flush();\n        assert.match(quiet.nodes.status.textContent, /Installed/);\n      }\n      quiet.listeners[event]();\n",
+   "new": "        quiet.listeners.cached();\n        await flush();\n        assert.match(quiet.nodes.status.textContent, /安装完成/);\n      }\n      quiet.listeners[event]();\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "        event + ' ' + phase + ' download must not offer WebKit-data repair');\n      assert.equal(quiet.nodes.cacheCorruptOverlay.hidden, true);\n      const expected = phase === 'after' ? /Installed/\n        : event === 'obsolete' ? /superseded/\n        : /could not be checked/;\n      assert.match(quiet.nodes.status.textContent, expected,\n        event + ' ' + phase + ' left the status as: ' + quiet.nodes.status.textContent);\n",
+   "new": "        event + ' ' + phase + ' download must not offer WebKit-data repair');\n      assert.equal(quiet.nodes.cacheCorruptOverlay.hidden, true);\n      const expected = phase === 'after' ? /安装完成/\n        : event === 'obsolete' ? /已被更新取代/\n        : /校验失败/;\n      assert.match(quiet.nodes.status.textContent, expected,\n        event + ' ' + phase + ' left the status as: ' + quiet.nodes.status.textContent);\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  }\n\n  // 8. Repair is offered but does nothing until confirmed.\n  const silent = runInstaller();\n  silent.listeners.error();\n",
+   "new": "  }\n\n  // 8. 会提示修复，但用户确认前什么都不做。\n  const silent = runInstaller();\n  silent.listeners.error();\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  await flush();\n  assert.deepEqual(repair.requests, ['/clear-webkit-data']);\n  assert.match(repair.nodes.status.textContent, /cleared/);\n\n  // 9. Without AppCache there is nothing to do and nothing is requested.\n",
+   "new": "  await flush();\n  assert.deepEqual(repair.requests, ['/clear-webkit-data']);\n  assert.match(repair.nodes.status.textContent, /已清除/);\n\n  // 9. 没有 AppCache 就无事可做，也不发起任何请求。\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  const absent = runInstaller({ noCache: true });\n  assert.equal(absent.requests.length, 0);\n  assert.match(absent.nodes.status.textContent, /does not support/);\n\n  // 10. The pointer redirects only on a complete cache to the unified index.html.\n",
+   "new": "  const absent = runInstaller({ noCache: true });\n  assert.equal(absent.requests.length, 0);\n  assert.match(absent.nodes.status.textContent, /不支持离线 AppCache/);\n\n  // 10. 指针页只在缓存完整时才跳到统一的 index.html。\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "    await flush();\n    assert.equal(pointer.target(), incomplete ? undefined : '/app/test-version/index.html');\n    if (incomplete) assert.match(pointer.nodes.status.textContent, /incomplete/);\n  }\n\n",
+   "new": "    await flush();\n    assert.equal(pointer.target(), incomplete ? undefined : '/app/test-version/index.html');\n    if (incomplete) assert.match(pointer.nodes.status.textContent, /缓存不完整/);\n  }\n\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  await flush();\n  assert.equal(pUnsupported.target(), undefined);\n  assert.match(pUnsupported.nodes.status.textContent, /Unsupported/);\n\n  // Desktop preview testing via ?fw= query parameter:\n",
+   "new": "  await flush();\n  assert.equal(pUnsupported.target(), undefined);\n  assert.match(pUnsupported.nodes.status.textContent, /不支持的固件/);\n\n  // 通过 ?fw= 查询参数做桌面预览测试：\n"
+  },
+  {
+   "file": "tools/test_installer.js",
+   "old": "  await flush();\n  assert.equal(pDeskUnsupported.target(), undefined, '?fw=2.50 desktop must not redirect');\n  assert.match(pDeskUnsupported.nodes.status.textContent, /Unsupported/);\n\n  console.log('Installer checks passed: cache events, marker, automatic caching, errors, repair and pointer.');\n",
+   "new": "  await flush();\n  assert.equal(pDeskUnsupported.target(), undefined, '?fw=2.50 desktop must not redirect');\n  assert.match(pDeskUnsupported.nodes.status.textContent, /不支持的固件/);\n\n  console.log('Installer checks passed: cache events, marker, automatic caching, errors, repair and pointer.');\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "// The autoloader builds a single standalone index.html page carrying\n// payloads/autoloader.js as a unified orchestrator. At runtime:\n//   1. It probes 127.0.0.1:9021 for an active ELF loader.\n//   2. It probes if the process is already jailbroken (uid 0).\n//   3. If exploitation is needed, it invokes Wobkot Relapse.\n//   4. It dynamically executes the selected exploit via api.executePayload().\n//   5. It dynamically executes autoload.js to stream autoload.elf to elfldr.\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n",
+   "new": "// autoloader 会构建一个单独的 standalone index.html 页面，里面装着\n// 作为统一编排器的 payloads/autoloader.js。运行时：\n//   1. 先探 127.0.0.1:9021 上有没有活着的 ELF loader。\n//   2. 再探这个进程是不是已经越狱（uid 0）。\n//   3. 需要利用时，调用 Wobkot Relapse。\n//   4. 用 api.executePayload() 动态执行选中的漏洞利用。\n//   5. 动态执行 autoload.js，把 autoload.elf 流式送给 elfldr。\nconst assert = require('node:assert/strict');\nconst fs = require('node:fs');\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  '10.01', '11.00', '11.40', '12.00', '12.02', '12.70', '13.00', '13.60'];\n\n/* ---- installer page: frontend/installer-page/index.html ------------------- */\n\nfunction loadPage(options) {\n",
+   "new": "  '10.01', '11.00', '11.40', '12.00', '12.02', '12.70', '13.00', '13.60'];\n\n/* ---- 安装器页：frontend/installer-page/index.html ------------------- */\n\nfunction loadPage(options) {\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "const flush = () => new Promise(resolve => setImmediate(resolve));\n\n/* ---- pointer page: frontend/pointer/index.html ----------------------------- */\n\nfunction loadPointer(options) {\n",
+   "new": "const flush = () => new Promise(resolve => setImmediate(resolve));\n\n/* ---- 指针页：frontend/pointer/index.html ----------------------------- */\n\nfunction loadPointer(options) {\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "}\n\n/* ---- autoloader orchestrator: payloads/autoloader.js ----------------------- */\n\nconst autoloaderSrc = fs.readFileSync('payloads/autoloader.js', 'utf8');\n",
+   "new": "}\n\n/* ---- autoloader 编排器：payloads/autoloader.js ----------------------- */\n\nconst autoloaderSrc = fs.readFileSync('payloads/autoloader.js', 'utf8');\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "\n(async () => {\n  // 1. All Wobkot-supported firmwares start caching immediately on bare load without\n  //    requiring user interaction or manual selection.\n  for (const fw of FW) {\n    const page = loadPage({ fw });\n",
+   "new": "\n(async () => {\n  // 1. 所有 Wobkot 支持的固件裸加载就开始缓存，不需要\n  //    用户交互或手动选择。\n  for (const fw of FW) {\n    const page = loadPage({ fw });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // 2. Unsupported firmware refuses outright and signals /exit to the server.\n  for (const deadFw of ['2.50', '14.00']) {\n    const dead = loadPage({ fw: deadFw });\n",
+   "new": "  }\n\n  // 2. 不支持的固件直接拒绝，并给服务端发 /exit。\n  for (const deadFw of ['2.50', '14.00']) {\n    const dead = loadPage({ fw: deadFw });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  for (const deadFw of ['2.50', '14.00']) {\n    const dead = loadPage({ fw: deadFw });\n    assert.match(dead.nodes.status.textContent, /Unsupported/);\n    assert.equal(Object.keys(dead.listeners).length, 0, deadFw + ': unsupported firmware must not cache');\n    assert(dead.requests.includes('/exit'), 'unsupported firmware must request /exit to stop the installer daemon');\n",
+   "new": "  for (const deadFw of ['2.50', '14.00']) {\n    const dead = loadPage({ fw: deadFw });\n    assert.match(dead.nodes.status.textContent, /不支持的固件/);\n    assert.equal(Object.keys(dead.listeners).length, 0, deadFw + ': unsupported firmware must not cache');\n    assert(dead.requests.includes('/exit'), 'unsupported firmware must request /exit to stop the installer daemon');\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // 3. Cache completion finishes the installation and requests /install.\n  for (const event of ['cached', 'noupdate', 'updateready']) {\n    const page = loadPage({ fw: '11.00' });\n",
+   "new": "  }\n\n  // 3. 缓存完成即完成安装，并请求 /install。\n  for (const event of ['cached', 'noupdate', 'updateready']) {\n    const page = loadPage({ fw: '11.00' });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "    assert.deepEqual(page.requests, ['/app/test-version/__complete__', '/install'],\n      event + ': should install once the cache completes');\n    assert.match(page.nodes.status.textContent, /Installed/);\n  }\n\n",
+   "new": "    assert.deepEqual(page.requests, ['/app/test-version/__complete__', '/install'],\n      event + ': should install once the cache completes');\n    assert.match(page.nodes.status.textContent, /安装完成/);\n  }\n\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // 4. Pointer redirects directly to the single index.html on complete cache.\n  const pointer = loadPointer({ fw: '11.00' });\n  await flush();\n",
+   "new": "  }\n\n  // 4. 缓存完整时指针页直接跳到那个唯一的 index.html。\n  const pointer = loadPointer({ fw: '11.00' });\n  await flush();\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "    await flush();\n    assert.equal(bad.target(), undefined, badFw + ' must not redirect');\n    assert.match(bad.nodes.status.textContent, /Unsupported/);\n  }\n\n",
+   "new": "    await flush();\n    assert.equal(bad.target(), undefined, badFw + ' must not redirect');\n    assert.match(bad.nodes.status.textContent, /不支持的固件/);\n  }\n\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  await flush();\n  assert.equal(incomplete.target(), undefined, 'Incomplete cache must not redirect');\n  assert.match(incomplete.nodes.status.textContent, /incomplete/);\n\n  // 5. Automatic exploit dispatch uses Wobkot Relapse.\n",
+   "new": "  await flush();\n  assert.equal(incomplete.target(), undefined, 'Incomplete cache must not redirect');\n  assert.match(incomplete.nodes.status.textContent, /缓存不完整/);\n\n  // 5. 自动派发漏洞利用时用 Wobkot Relapse。\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  assert.deepEqual([...choice.args], []);\n\n  // 6. Test the orchestrator execution flow in payloads/autoloader.js\n  const AsyncFunction = (async function () {}).constructor;\n  const runner = new AsyncFunction('api', autoloaderSrc);\n",
+   "new": "  assert.deepEqual([...choice.args], []);\n\n  // 6. 测 payloads/autoloader.js 里编排器的执行流程\n  const AsyncFunction = (async function () {}).constructor;\n  const runner = new AsyncFunction('api', autoloaderSrc);\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // Flow A: ELF loader already running on 9021 -> skips exploit and autoload\n  {\n    const api = makeMockApi({ elfldrRunning: true });\n",
+   "new": "  }\n\n  // 流程 A：9021 上已有 ELF loader → 跳过漏洞利用与 autoload\n  {\n    const api = makeMockApi({ elfldrRunning: true });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // Flow B: Process is already root / jailbroken -> skips exploit and autoload\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: true });\n",
+   "new": "  }\n\n  // 流程 B：进程已经是 root / 已越狱 → 跳过漏洞利用与 autoload\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: true });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // Flow C: Neither -> executes Relapse, then autoload.js.\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false });\n",
+   "new": "  }\n\n  // 流程 C：两者都不满足 → 先跑 Relapse，再跑 autoload.js。\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false });\n    // Mock global fetch for embedded files\n    const origFetch = globalThis.fetch;\n    globalThis.fetch = async (url) => ({\n",
+   "new": "  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false });\n    // 给内嵌文件 mock 全局 fetch\n    const origFetch = globalThis.fetch;\n    globalThis.fetch = async (url) => ({\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // A failed kernel exploit must leave autoload.js last and unexecuted.\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false, exploitFails: true });\n",
+   "new": "  }\n\n  // 内核利用失败时，autoload.js 必须仍然是最后一个且没被执行。\n  {\n    const api = makeMockApi({ elfldrRunning: false, jailbroken: false, exploitFails: true });\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "  }\n\n  // 7. Modular AppCache build architecture:\n  const makefile = fs.readFileSync('Makefile', 'utf8');\n  assert(makefile.includes('build/autoloader'),\n",
+   "new": "  }\n\n  // 7. 模块化 AppCache 的构建结构：\n  const makefile = fs.readFileSync('Makefile', 'utf8');\n  assert(makefile.includes('build/autoloader'),\n"
+  },
+  {
+   "file": "tools/test_selection_flow.js",
+   "old": "    'Makefile should not build separate chain pages');\n\n  // Generated frontend/dist may belong to an older build. The modular staging\n  // test constructs a clean tree and verifies the Wobkot Relapse asset.\n\n  // 8. The server holds no selection state and gates manifest per request:\n",
+   "new": "    'Makefile should not build separate chain pages');\n\n  // 生成的 frontend/dist 可能来自旧构建。模块化暂存\n  // 测试会构造干净的树，并校验 Wobkot Relapse 资产。\n\n  // 8. 服务端不保存选择状态，每次请求都动态决定 manifest：\n"
+  }
+ ]
+}

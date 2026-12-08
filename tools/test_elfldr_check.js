@@ -1,4 +1,4 @@
-// Exercise the real check payload through the upstream standalone queue runner.
+// 用上游的 standalone 队列 runner 跑真实的检查 payload。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -61,8 +61,8 @@ function pointer(low) {
     return { summary, calls, text: logs.map(log => log.message).join('\n') };
   }
 
-  // A successful TCP connect stops both following payloads, sends nothing, and
-  // closes its socket even when the returned descriptor is zero.
+  // TCP 连上就停掉后面两段 payload，一个字节都不发，
+  // 即使返回的描述符是 0 也要把 socket 关掉。
   for (const fd of [0, 12]) {
     const result = await run({ listening: true, fd });
     assert.equal(result.summary.stopped, true);
@@ -75,7 +75,7 @@ function pointer(low) {
     assert.deepEqual(result.calls.map(call => call.nr), [0x61, 0x62, 6]);
   }
 
-  // Refusal allows the kernel exploit and autoload to run in order.
+  // 被拒绝时允许内核漏洞利用与 autoload 按序执行。
   const absent = await run();
   assert.equal(absent.summary.run, 3);
   assert.equal(absent.summary.failed, 0);
@@ -83,7 +83,7 @@ function pointer(low) {
   assert(absent.text.indexOf('kernel marker') < absent.text.indexOf('autoload marker'));
   assert.deepEqual(absent.calls.map(call => call.nr), [0x61, 0x62, 6]);
 
-  // An unexpected probe/cleanup failure must not lead to a blind kernel retry.
+  // 探测/清理出现意外失败时，不能导致盲目重试内核利用。
   for (const options of [{ socketFails: true }, { connectThrows: true },
     { closeThrows: true }, { closeFails: true },
     { listening: true, closeThrows: true }, { listening: true, closeFails: true }]) {

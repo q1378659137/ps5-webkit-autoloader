@@ -30,3 +30,6 @@ __pycache__/
 *.pyc
 *.log
 .for_reference/
+
+# 打包产物
+/out

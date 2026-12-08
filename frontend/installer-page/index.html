@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" manifest="/cache.appcache">
+<html lang="zh-CN" manifest="/cache.appcache">
 
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
+  <title>WebKit Autoloader 安装器 v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）</title>
   <style>
     * {
       margin: 0;
@@ -19,7 +19,7 @@
     }
 
     body {
-      font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
       background: #0f172a;
       background: -webkit-linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
       color: #e2e8f0;
@@ -282,11 +282,11 @@
 <body>
   <main>
     <img class="logo" src="/logo.svg" alt="WebKit Autoloader" />
-    <h1>WebKit Autoloader Installer</h1>
-    <p id="status">Caching content...</p>
-    <p id="detail">Please wait a moment. Do not close this page yet!</p>
+    <h1>WebKit Autoloader 安装器</h1>
+    <p id="status">正在缓存内容…</p>
+    <p id="detail">请稍等片刻，先不要关闭这个页面！</p>
 
-    <div id="progress" role="progressbar" aria-label="Cache download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="progress" role="progressbar" aria-label="缓存下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div id="progressBar"></div>
       <div id="percent">0%</div>
     </div>
@@ -294,15 +294,15 @@
 
   </main>
 
-  <footer id="footer">WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])<br />This project is free and open source: github.com/itsPLK/ps5-webkit-autoloader</footer>
+  <footer id="footer">WebKit Autoloader 安装器 v[[VERSION_PLACEHOLDER]]（PLK 构建，[[BUILD_TIME_PLACEHOLDER]]）<br />本项目免费开源：github.com/q1378659137/ps5-webkit-autoloader</footer>
 
   <div id="cacheCorruptOverlay" role="dialog" aria-modal="true" aria-labelledby="repairTitle" aria-describedby="repairMessage" hidden>
     <div class="card">
-      <h2 id="repairTitle">WebKit cache appears corrupted</h2>
-      <p id="repairMessage">Clearing WebKit browser data may fix the issue. This removes AppCache, cookies, and local storage for the current user.</p>
+      <h2 id="repairTitle">WebKit 缓存似乎已损坏</h2>
+      <p id="repairMessage">清除 WebKit 的浏览器数据可能解决问题。这会删掉当前用户的 AppCache、Cookie 和本地存储。</p>
       <div class="actions">
-        <button type="button" id="repair" class="btn primary" hidden>Clear WebKit Data &amp; Retry</button>
-        <button type="button" id="cancelRepair" class="btn secondary">Cancel</button>
+        <button type="button" id="repair" class="btn primary" hidden>清除 WebKit 数据并重试</button>
+        <button type="button" id="cancelRepair" class="btn secondary">取消</button>
       </div>
     </div>
   </div>
@@ -402,39 +402,39 @@
     cacheReady = true;
     installing = true;
     setProgress(100);
-    status.textContent = 'Installing homescreen shortcut...';
-    detail.textContent = 'The offline cache is ready. Keep this page open.';
+    status.textContent = '正在安装主屏幕快捷方式…';
+    detail.textContent = '离线缓存已就绪，请保持本页打开。';
     // Check the active cache before creating its homescreen shortcut.
     fetch('/app/' + version + '/__complete__')
       .then(function (response) { return response.text(); })
       .then(function (marker) {
-        if (marker.trim() !== version) throw new Error('Cache incomplete. Run the installer again.');
+        if (marker.trim() !== version) throw new Error('缓存不完整，请重新运行安装器。');
         return fetch('/install');
       })
       .then(function (response) {
-        if (!response.ok) throw new Error('Install failed. Run the installer again.');
+        if (!response.ok) throw new Error('安装失败，请重新运行安装器。');
         try {
           window.localStorage.removeItem('wkal_pending');
           window.localStorage.removeItem('wkal_exploit');
         } catch (error) { }
         stopLogs();
-        status.textContent = 'Installed successfully';
+        status.textContent = '安装完成';
         status.className = 'success';
         progress.className = 'success';
-        detail.textContent = 'Reboot, then open WebKit Autoloader from the homescreen. You can close this page.';
+        detail.textContent = '重启主机，然后从主屏幕打开 WebKit Autoloader。现在可以关闭本页了。';
       })
       .catch(function (error) { fail(error.message); });
   }
 
   repair.onclick = function () {
-    if (!confirm('Clear WebKit browser data and retry the installation?')) return;
+    if (!confirm('要清除 WebKit 浏览器数据并重试安装吗？')) return;
     stopLogs();
     repair.disabled = true;
-    status.textContent = 'Clearing WebKit data...';
+    status.textContent = '正在清除 WebKit 数据…';
     document.getElementById('repairMessage').textContent = status.textContent;
     fetch('/clear-webkit-data').then(function (response) {
-      if (!response.ok) throw new Error('Could not clear WebKit data. Run the installer again.');
-      status.textContent = 'WebKit data cleared. The installer will reopen this page.';
+      if (!response.ok) throw new Error('无法清除 WebKit 数据，请重新运行安装器。');
+      status.textContent = 'WebKit 数据已清除，安装器会重新打开本页。';
       document.getElementById('repairMessage').textContent = status.textContent;
     }).catch(function (error) {
       status.textContent = error.message;
@@ -444,9 +444,9 @@
   };
 
   if (unsupported) {
-    status.textContent = 'Unsupported firmware ' + match[1];
+    status.textContent = '不支持的固件 ' + match[1];
     status.className = 'error';
-    detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
+    detail.textContent = '支持范围：3.00–13.60，走 Wobkot Relapse 和 Poops。';
     progress.hidden = true;
     percent.hidden = true;
     fetch('/exit').catch(function () { });
@@ -454,7 +454,7 @@
   }
 
   if (!cache) {
-    status.textContent = 'This browser does not support offline AppCache.';
+    status.textContent = '这个浏览器不支持离线 AppCache。';
     detail.textContent = '';
     progress.hidden = true;
     return;
@@ -475,7 +475,7 @@
       progress.className = 'indeterminate';
       progressBar.style.webkitTransform = 'scaleX(1)';
       progressBar.style.transform = 'scaleX(1)';
-      percent.textContent = 'Downloading...';
+      percent.textContent = '正在下载…';
     }
   });
   cache.addEventListener('cached', function () { downloading = false; install(); });
@@ -498,17 +498,17 @@
     if (failed || cacheReady || installing) return;
     // An error mid-download means a half-written cache, which clearing WebKit
     // data can fix. An error during the manifest check does not.
-    if (downloading) fail('Cache download failed. Run the installer again or clear WebKit data.');
-    else fail('The offline cache could not be checked. Run the installer again.', false);
+    if (downloading) fail('缓存下载失败。请重新运行安装器，或清除 WebKit 数据。');
+    else fail('离线缓存校验失败。请再运行一次安装器。', false);
   });
   cache.addEventListener('obsolete', function () {
     if (failed || cacheReady || installing) return;
-    status.textContent = 'The cached manifest was superseded. Re-run the installer to finish.';
+    status.textContent = '缓存的清单已被更新取代，请重新运行安装器以完成。';
   });
   setTimeout(function () {
     if (!cacheReady && !failed) {
-      status.textContent = 'Caching is taking unusually long';
-      detail.textContent = 'Keep this page open or run the installer again.';
+      status.textContent = '缓存耗时异常长';
+      detail.textContent = '请保持本页打开，或者重新运行安装器。';
     }
   }, 120000);
 })();

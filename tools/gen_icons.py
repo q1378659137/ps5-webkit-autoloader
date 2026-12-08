@@ -25,7 +25,7 @@ ICON0 = os.path.join(ROOT, "assets", "icon0.png")
 ICON_ICO = os.path.join(ROOT, "assets", "icon.ico")
 
 VIEWBOX = 1024
-ART_RADIUS = 510.04  # outermost extent of the master art (ring reaches y=1022.08)
+ART_RADIUS = 510.04  # 主视觉的最外半径（外圈顶到 y=1022.08）
 PAD_FRACTION = 0.1
 SCALE = (1.0 - 2.0 * PAD_FRACTION) * (VIEWBOX / 2.0) / ART_RADIUS
 TRANSLATE = VIEWBOX * (1.0 - SCALE) / 2.0
@@ -124,7 +124,7 @@ def main():
         with open(wrapper_path, "w") as f:
             f.write(wrapper)
 
-        # PS5 homescreen icon (512x512) and Windows .exe icon (16-256px)
+        # PS5 主屏幕图标（512×512）和 Windows .exe 图标（16–256px）
         with open(ICON0, "wb") as f:
             f.write(render(wrapper_path, 512))
         pngs = [(size, render(wrapper_path, size)) for size in ICO_SIZES]

@@ -1,6 +1,6 @@
-// First payload: stop before the kernel exploit or autoload when an ELF loader
-// already accepts connections on loopback. The runner has prepared WebKit/ROP,
-// so this can probe a raw TCP socket without sending any data or needing krw.
+// 第一个 payload：如果回环上已经有 ELF loader 在接连接，就别再跑内核漏洞利用
+// 和 autoload 了，直接停。此时 WebKit/ROP 已经由 runner 准备好，
+// 所以这里能直接探一个裸 TCP socket：不发数据，也不需要内核读写。
 const NR = { SOCKET: 0x61, CONNECT: 0x62, CLOSE: 6 };
 
 return async function (api) {
@@ -8,7 +8,7 @@ return async function (api) {
   try {
     const addr = api.p.malloc(16, 1);
     for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);
-    // sockaddr_in: length, AF_INET, network-order port 9021, 127.0.0.1.
+    // sockaddr_in：长度、AF_INET、网络序端口 9021、127.0.0.1。
     [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));
 
     const socket = await api.chain.syscall(NR.SOCKET, 2, 1, 0);
@@ -22,8 +22,8 @@ return async function (api) {
       await api.log('No ELF loader is accepting connections on port 9021. Continuing.', 'info');
     }
   } catch (error) {
-    // An unexpected probe failure is not evidence that it is safe to exploit
-    // again. The queue normally continues on errors, so stop it explicitly.
+    // 探测异常失败不能当成"可以再跑一次漏洞利用"的证据。
+    // 队列默认遇错继续，所以这里要显式停下。
     api.stopQueue('Could not check whether the ELF loader is already running');
     throw error;
   } finally {

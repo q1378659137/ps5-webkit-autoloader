@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the versioned installer ELF and standalone PC setup host.
+# 构建带版本号的安装器 ELF 和独立的 PC 版 setup host。
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ "$#" -ne 0 ]; then
@@ -16,7 +16,7 @@ OUTPUT_ELF="webkit-autoloader-installer_v${BUILD_VERSION}.elf"
 HOST_PY="webkit-autoloader-host_v${BUILD_VERSION}.py"
 IMAGE_NAME="ps5-webkit-autoloader-sdk"
 
-# Remove previous versioned release outputs before rebuilding.
+# 重新构建前先删掉上一次的带版本号产物。
 rm -f webkit-autoloader-installer_v*.elf webkit-autoloader-host_v*.py
 
 if [ -z "$(docker images -q "$IMAGE_NAME")" ]; then

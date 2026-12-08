@@ -1,25 +1,23 @@
-# PC setup host
+# PC 版 setup host
 
-The setup host is built by remote-loader's `tools/build_host.py`; this
-repository does not maintain a separate DNS/HTTPS implementation. The generated
-`webkit-autoloader-host_v<version>.py` embeds the Wobkot-based modular page carrying
-the installer ELF and a TLS certificate. The selection orchestrator invokes
-Wobkot Relapse on all supported firmwares.
-It needs only Python's standard library.
+setup host 由 remote-loader 的 `tools/build_host.py` 生成；本仓库不另外维护一套
+DNS/HTTPS 实现。生成出来的 `webkit-autoloader-host_v<version>.py` 里内嵌了基于 Wobkot
+的模块化页面，页面带着安装器 ELF 和一张 TLS 证书。选择编排器会按固件版本和网络状态，
+自动在 Wobkot Relapse 与 Poops 之间挑一个。
+它只用 Python 标准库。
 
-Run the generated script, set the PS5's DNS to your PC's IP, then open Settings →
-User's Guide. The page runs the exploit and installer; reboot after installation.
-On systems requiring elevated privileges for ports 53/443, run the host with sudo.
+运行生成的脚本，把 PS5 的 DNS 设成那台 PC 的 IP，然后打开 设定 →
+用户指南。页面会跑漏洞利用和安装器；装完重启一次。
+在需要提权才能绑 53/443 端口的系统上，用 sudo 运行。
 
-For a local HTTP check without DNS or HTTPS:
+只想做个本地 HTTP 检查（不走 DNS、不走 HTTPS）：
 
 ```sh
 python3 webkit-autoloader-host_v<version>.py --no-dns --no-https --http-port 8123
 ```
 
-Use `--help` for upstream host options. `--extract <directory>` extracts the
-embedded page. Build both versioned artifacts with `./build_release.sh`, or build
-only the host from an existing installer with:
+上游 host 的其它选项用 `--help` 看。`--extract <目录>` 可以把内嵌页面导出来。
+用 `./build_release.sh` 构建两个带版本号的产物；也可以只用手上已有的安装器构建 host：
 
 ```sh
 make host HOST_PAYLOAD=webkit-autoloader-installer_v<version>.elf

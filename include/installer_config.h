@@ -2,7 +2,7 @@
 
 #include "wkali.h"
 
-/* Settings consumed by remote-loader's shared native installer helpers. */
+/* remote-loader 那套共享的原生安装器辅助函数会用到的设置。 */
 #define INSTALLER_APP_NAME "WebKit Autoloader"
 #define INSTALLER_TITLE_ID WKAL_TITLE_ID
 #define INSTALLER_LOG_PREFIX "[WKALI]"
