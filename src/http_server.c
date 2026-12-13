@@ -1,7 +1,6 @@
 /*
- * HTTP Server - serves the cached frontend files from the generated file
- * registry and handles the /install route (installs the homescreen app once
- * the cache is complete and shuts the server down).
+ * HTTP 服务 —— 从生成的文件注册表里取前端文件发出去，
+ * 并处理 /install 路由（缓存完整后安装主屏幕应用并关掉服务）。
  */
 
 #include <stdio.h>
@@ -18,27 +17,25 @@
 #include "webkit_cleaner.h"
 #include "simulate_corrupt.h"
 
-/* CORS is intentionally `*`: the installer page is also served from the PC
- * host (manuals.playstation.net over HTTPS), which cross-origin XHRs this
- * on-console server (http://127.0.0.1:18181) for /version and
- * /install. The server binds 127.0.0.1 only and lives for seconds.
- * Do not restrict unless that flow changes. */
+/* CORS 故意给 `*`：安装器页面也会由 PC 上的 host（manuals.playstation.net，HTTPS）
+ * 提供，那边会跨源 XHR 这台主机上的服务（http://127.0.0.1:18181），
+ * 用来取 /version 和 /install。这个服务只绑 127.0.0.1，活几秒就退，
+ * 只要这个流程不变就别收紧。 */
 #define CORS_ORIGIN "*"
 
-/* Shared flag — set to 0 by a successful /install or /exit, read by the main loop.
- * atomic so the store in a connection thread is visible to the main loop. */
+/* 共享标志 —— /install 或 /exit 成功时置 0，由主循环读取。
+ * 用原子量，保证连接线程里的写入对主循环可见。 */
 atomic_int http_keep_running = 1;
 
-/* Set to 1 only when /install succeeds so shutdown knows to notify success. */
+/* 只有 /install 成功时才置 1，退出时据此判断要不要报成功。 */
 atomic_int install_completed = 0;
 
-/* Set to 1 by a successful /clear-webkit-data, read by the main loop to
- * re-launch the browser. atomic so the store in a connection thread is
- * visible to the main loop. */
+/* /clear-webkit-data 成功时置 1，主循环读它来决定要不要重新打开浏览器。
+ * 用原子量，保证连接线程里的写入对主循环可见。 */
 atomic_int webkit_data_cleared = 0;
 
-/* Wobkot supports PS5 3.00 through 13.60. Read the firmware from the
- * User-Agent, or a ?fw= argument for desktop testing. */
+/* Wobkot 支持 PS5 3.00–13.60。固件版本从 User-Agent 里读，
+ * 桌面端测试时用 ?fw= 参数。 */
 static int firmware_supported(struct MHD_Connection *conn) {
     const char *ua = MHD_lookup_connection_value(conn, MHD_HEADER_KIND, "User-Agent");
     const char *ps5 = ua ? strstr(ua, "PlayStation 5/") : NULL;
@@ -67,7 +64,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
     (void)version;
     (void)upload_data;
     (void)upload_data_size;
-    /* Handle CORS Preflight (OPTIONS) */
+    /* 处理 CORS 预检（OPTIONS） */
     if (strcmp(method, "OPTIONS") == 0) {
         struct MHD_Response *resp =
             MHD_create_response_from_buffer(0, NULL, MHD_RESPMEM_PERSISTENT);
@@ -81,7 +78,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         return ret;
     }
 
-    /* ── Initial call for a new request ────────────────────── */
+    /* ── 新请求的首次调用 ──────────────────────────────────── */
     if (*con_cls == NULL) {
         *con_cls = (void *)1;
         return MHD_YES;
@@ -89,23 +86,21 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
 
     struct MHD_Response *resp = NULL;
     int http_status = MHD_HTTP_OK;
-    /* Whether this request may start caching. Decided from the request alone --
-     * the User-Agent -- so nothing is remembered between requests. The entry page
-     * is served without its manifest attribute on unsupported firmwares, stopping
-     * AppCache before it begins. Supported firmwares cache the autoloader page
-     * immediately without requiring manual user selection.
+    /* 这个请求能不能开始缓存：只看请求本身（User-Agent），
+     * 请求之间不记状态。不支持的固件上，入口页会去掉 manifest 属性再发，
+     * AppCache 就根本起不来。支持的固件则直接缓存 autoloader 页面，
+     * 不需要用户手动选。
      */
     int cache_allowed = firmware_supported(conn);
     int entry_page = strcmp(url, ROUTE_INDEX) == 0 || strcmp(url, ROUTE_INDEX_HTML) == 0;
 
     if (strcmp(url, ROUTE_INSTALL) == 0) {
-        /* Called by the installer page once the AppCache is fully cached. The
-         * homescreen app is only installed/updated now — never on startup —
-         * so a shortcut is never created for a partial cache. On failure the
-         * server stays up and the page tells the user to re-run the installer. */
+        /* AppCache 缓存满之后由安装器页面调这里。主屏幕应用只在这时安装/更新，
+         * 启动阶段绝不做，所以不会给半个缓存建快捷方式。失败的话服务继续开着，
+         * 页面上会提示用户重新运行安装器。 */
         int err = installer_install_app_if_needed();
         if (err == 0) {
-            installer_log("[WKALI] App installed. Stopping server...\n");
+            installer_log("[WKALI] 应用已安装，正在停止服务…\n");
             resp = MHD_create_response_from_buffer(strlen("OK"), (void *)"OK",
                                                    MHD_RESPMEM_PERSISTENT);
             MHD_add_response_header(resp, "Content-Type", "text/plain");
@@ -113,7 +108,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             atomic_store(&install_completed, 1);
             atomic_store(&http_keep_running, 0);
         } else {
-            installer_log("[WKALI] App install failed (%d). Staying up.\n", err);
+            installer_log("[WKALI] 应用安装失败（%d），服务继续运行。\n", err);
             const char *fail = "Install failed";
             resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,
                                                    MHD_RESPMEM_PERSISTENT);
@@ -121,7 +116,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             http_status = MHD_HTTP_INTERNAL_SERVER_ERROR;
         }
     } else if (strcmp(url, ROUTE_EXIT) == 0) {
-        installer_log("[WKALI] Exit requested by client. Stopping server...\n");
+        installer_log("[WKALI] 客户端请求退出，正在停止服务…\n");
         resp = MHD_create_response_from_buffer(2, (void *)"OK",
                                                MHD_RESPMEM_PERSISTENT);
         MHD_add_response_header(resp, "Content-Type", "text/plain");
@@ -147,7 +142,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         char *logs = malloc(16384 + 64);
         if (logs) {
             size_t copied = installer_wait_logs(&pos, logs, 16384);
-            /* Append the new pos as an HTTP header so the client knows */
+            /* 把新的偏移量作为 HTTP 头带上，客户端才知道进度 */
             resp = MHD_create_response_from_buffer(copied, (void *)logs, MHD_RESPMEM_MUST_FREE);
             char pos_hdr[64];
             snprintf(pos_hdr, sizeof(pos_hdr), "%zu", pos);
@@ -160,7 +155,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
     } else if (strcmp(url, ROUTE_CLEAR_WEBKIT_DATA) == 0) {
         int err = installer_clear_webkit_data();
         if (err == 0) {
-            installer_log("[WKALI] WebKit data cleared successfully. Will re-launch browser.\n");
+            installer_log("[WKALI] WebKit 数据已清除，即将重启浏览器。\n");
             simulate_on_clear_success();
             resp = MHD_create_response_from_buffer(2, (void *)"OK",
                                                    MHD_RESPMEM_PERSISTENT);
@@ -168,7 +163,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             http_status = MHD_HTTP_OK;
             atomic_store(&webkit_data_cleared, 1);
         } else {
-            installer_log("[WKALI] WebKit data clear failed.\n");
+            installer_log("[WKALI] WebKit 数据清除失败。\n");
             const char *fail = "Clear failed";
             resp = MHD_create_response_from_buffer(strlen(fail), (void *)fail,
                                                    MHD_RESPMEM_PERSISTENT);
@@ -178,10 +173,10 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
     } else {
         const FileEntry *entry = registry_lookup(url);
         if (entry) {
-            /* Keep repeated root requests and log polling out of the on-screen
-             * log; retain /index.html to show its explicit cache download. */
+            /* 重复的根路径请求和日志轮询不写进屏幕上的日志；
+             * /index.html 保留，用来显示它那次明确的缓存下载。 */
             if (strcmp(url, ROUTE_INDEX) != 0 && strcmp(url, "/logs") != 0) {
-                installer_log("[HTTP] Serving %s (size: %u)\n", url, entry->size);
+                installer_log("[HTTP] 正在提供 %s（大小：%u）\n", url, entry->size);
             }
             void *payload = (void *)entry->data;
             size_t payload_size = entry->size;
@@ -189,8 +184,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             unsigned char *decompressed = NULL;
 
             if (entry->compressed) {
-                /* Inflate the raw-DEFLATE blob (installer/common/inflate.c, vendored puff)
-                 * into a fresh heap buffer; MHD frees it with MUST_FREE. */
+                /* 把这段 raw DEFLATE 数据解开（installer/common/inflate.c，内置的 puff）
+                 * 放到新的堆缓冲里；交给 MHD 用 MUST_FREE 释放。 */
                 decompressed = malloc(entry->orig_size + 1);
                 if (!decompressed) {
                     const char *oom = "503 Out of Memory\n";
@@ -227,11 +222,10 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             }
 
 
-            /* Test simulation hook (no-op unless compiled with SIMULATE=1|2) */
+            /* 测试用的模拟钩子（不编 SIMULATE=1|2 时什么都不做） */
             simulate_corrupt_manifest(url, &payload, &payload_size, &mem_mode);
 
-            /* Removing the manifest attribute stops AppCache from starting
-             * on unsupported firmwares. */
+            /* 去掉 manifest 属性，AppCache 在不支持的固件上就不会启动。 */
             if (entry_page && !cache_allowed) {
                 char *copy = malloc(payload_size + 64);
                 if (!copy) {

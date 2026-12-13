@@ -1,9 +1,8 @@
-// Final payload. The selection orchestrator runs first and the selected exploit
-// brings up elfldr on port 9021 before this stages and sends the configured ELF.
+// 收尾 payload。先由选择编排器挑漏洞利用，它会把 elfldr 拉到 9021 端口，
+// 然后这里才把配置好的 ELF 暂存并发出去。
 //
-// Resources are embedded by remote-loader's builder, so the fetch below is
-// served from the page itself and still works after the exploit has taken the
-// process over.
+// 资源由 remote-loader 的构建器内嵌，所以下面的 fetch 请求由页面自己应答；
+// 漏洞利用接管进程之后，这条路照样能用。
 const NR = { SOCKET: 0x61, CONNECT: 0x62, WRITE: 4, CLOSE: 6, MMAP: 0x1dd, MUNMAP: 0x49 };
 
 function failed(value) {
@@ -16,7 +15,7 @@ async function connect(api) {
   const fd = socket.low | 0;
   const addr = api.p.malloc(16, 1);
   for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);
-  // sockaddr_in: length, AF_INET, port 9021, loopback address.
+  // sockaddr_in：长度、AF_INET、9021 端口、回环地址。
   [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));
   try {
     const result = await api.chain.syscall(NR.CONNECT, fd, addr, 16);
@@ -46,9 +45,9 @@ async function loadElf(api) {
   if (failed(base)) throw new Error("Could not map " + elfName + ".");
   try {
     if (typeof api.p.writeBytes === "function") {
-      // Bulk copy, one TypedArray.set per memory window. Copying a ~3 MB ELF
-      // 4 bytes at a time is ~740k native writes, a long pause between the
-      // jailbreak and the browser closing.
+      // 批量拷贝：每个内存窗口一次 TypedArray.set。一个约 3 MB 的 ELF
+      // 要是按 4 字节逐个写，就是约 74 万次原生写入 —— 从利用成功到浏览器
+      // 关闭之间会卡很久。
       const source = new Uint8Array(bytes);
       const chunk = api.p.memoryWindowSize > 0 ? api.p.memoryWindowSize : 0x10000;
       for (let offset = 0; offset < size; offset += chunk)
@@ -72,7 +71,7 @@ return async function (api) {
   await api.log("Autoload: staging " + elf.name + " (" + elf.size + " bytes)...", "info");
   let fd = -1;
   try {
-    // The exploit brings elfldr up itself; give it a moment to start listening.
+    // elfldr 由漏洞利用自己拉起来，给它一点时间开始监听。
     for (let attempt = 0; attempt < 50; attempt++) {
       fd = await connect(api);
       if (fd >= 0) break;

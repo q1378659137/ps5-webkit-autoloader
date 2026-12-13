@@ -1,8 +1,8 @@
-// Exercise cache completion, failures, repair and the pointer without a PS5.
+// 不用 PS5，跑一遍缓存完成、失败、修复和指针页。
 //
-// The installer automatically caches the Wobkot page on supported firmwares.
-// When the cache completes, the homescreen shortcut is installed and the pointer
-// routes to the single modular page.
+// 在受支持的固件上，安装器会自动缓存 Wobkot 页面。
+// 缓存完成后会安装主屏幕快捷方式，指针页
+// 跳到唯一那个模块化页面。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -17,8 +17,8 @@ function setup(file, options = {}) {
     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
       setAttribute(key, value) { this[key] = String(value); },
       removeAttribute(key) { delete this[key]; } }]));
-  // Seed the text the markup starts with, so a handler that writes nothing is
-  // distinguishable from one that writes the expected message.
+  // 先用标记里的初始文案铺一遍，这样「什么都没写」的处理函数
+  // 才能和「写了预期文案」的区分开。
   nodes.status.textContent = 'Caching content...';
   nodes.progress.hidden = false;
   nodes.percent.hidden = false;
@@ -57,9 +57,9 @@ function setup(file, options = {}) {
       return { ok: !options.requestFails };
     },
     applicationCache: options.noCache ? undefined : {
-      // Real AppCache states. A re-run over an existing cache fires updateready
-      // without necessarily leaving the cache in UPDATEREADY, and swapCache()
-      // then throws InvalidStateError.
+      // 真实的 AppCache 状态。在已有缓存上重跑会触发 updateready，
+      // 但不一定让缓存停在 UPDATEREADY，接着 swapCache()
+      // 就抛 InvalidStateError。
       UNCACHED: 0, CHECKING: 1, DOWNLOADING: 2, UPDATEREADY: 4, CACHED: 5, OBSOLETE: 3,
       status: options.status === undefined ? 4 : options.status,
       addEventListener: (event, fn) => { listeners[event] = fn; },
@@ -86,7 +86,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   { fw: '11.00', ...options });
 
 (async () => {
-  // 1. On supported firmware, cache completion is enough to install automatically.
+  // 1. 受支持的固件上，缓存完成就足以自动安装。
   for (const event of ['cached', 'noupdate', 'updateready']) {
     for (const status of [4, 5]) {
       const test = runInstaller({ status });
@@ -97,7 +97,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
         event + ' at status ' + status + ': should install');
       assert.equal(test.swaps(), event === 'updateready' && status === 4 ? 1 : 0,
         event + ' at status ' + status + ': unexpected number of swaps');
-      assert.match(test.nodes.status.textContent, /Installed/);
+      assert.match(test.nodes.status.textContent, /安装完成/);
       assert.equal(test.nodes.status.className, 'success');
       assert.equal(test.nodes.progress.className, 'success');
       assert.equal(test.logRequests[0].aborted, true, 'stop polling when the server shuts down');
@@ -106,7 +106,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
     }
   }
 
-  // Successful install clears both pending and legacy exploit keys.
+  // 安装成功会同时清掉 pending 与旧版遗留的 exploit 键。
   const rerun = setup('frontend/installer-page/index.html',
     { fw: '11.00', seed: { wkal_exploit: 'legacy', wkal_pending: 'relapse' } });
   rerun.listeners.cached();
@@ -114,7 +114,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(rerun.saved.get('wkal_pending'), undefined, 'pending must be cleared');
   assert.equal(rerun.saved.get('wkal_exploit'), undefined, 'legacy exploit key must be cleared');
 
-  // 2. On bare load, caching starts immediately without user prompt or clicks.
+  // 2. 裸加载就开始缓存，不需要用户确认或点击。
   const bare = setup('frontend/installer-page/index.html', { fw: '11.00' });
   assert(Object.keys(bare.listeners).length > 0, 'caching must start immediately on supported firmware');
   assert.equal(bare.nodes.progress.hidden, false);
@@ -125,25 +125,25 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(bare.nodes.logContainer.hidden, false);
   assert.match(bare.nodes.logContainer.textContent, /Caching content/);
 
-  // 3. Unsupported firmware refuses outright and signals /exit to the server
+  // 3. 不支持的固件直接拒绝，并给服务端发 /exit
   const unsupported = setup('frontend/installer-page/index.html', { fw: '2.50' });
-  assert.match(unsupported.nodes.status.textContent, /Unsupported/);
+  assert.match(unsupported.nodes.status.textContent, /不支持的固件/);
   assert.equal(Object.keys(unsupported.listeners).length, 0, 'unsupported firmware must not start caching');
   assert(unsupported.requests.includes('/exit'), 'unsupported firmware must signal /exit');
 
-  // Desktop preview testing via ?fw= parameter:
+  // 通过 ?fw= 参数做桌面预览测试：
   const desktopUnsupported = setup('frontend/installer-page/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });
-  assert.match(desktopUnsupported.nodes.status.textContent, /Unsupported/);
+  assert.match(desktopUnsupported.nodes.status.textContent, /不支持的固件/);
   assert.equal(Object.keys(desktopUnsupported.listeners).length, 0);
   assert(desktopUnsupported.requests.includes('/exit'));
 
-  // 4. Failed install reports error and offers repair.
+  // 4. 安装失败要报错并提供修复。
   const failed = runInstaller({ requestFails: true });
   failed.listeners.cached();
   await flush();
   assert.equal(failed.nodes.repair.hidden, false);
 
-  // 5. Progress is reported, and never claims 100% before the cache is complete.
+  // 5. 进度要上报，缓存没完成之前绝不能说 100%。
   const meter = runInstaller();
   meter.listeners.progress({ loaded: 1, total: 4 });
   assert.equal(meter.nodes.progress['aria-valuenow'], '25');
@@ -161,7 +161,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   assert.equal(meter.nodes.progress.className, 'success');
   assert.equal(meter.nodes.percent.textContent, '100%');
 
-  // 6. A download that finishes but whose marker does not match is a real failure.
+  // 6. 下载跑完但标记对不上，就是真失败。
   for (const options of [{ incomplete: true }, { requestFails: true }]) {
     const test = runInstaller(options);
     test.listeners.downloading();
@@ -171,8 +171,8 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
     if (options.incomplete) assert(!test.requests.includes('/install'));
   }
 
-  // 7. An error during a download is corruption; one during the check is not, and
-  // neither may be silent.
+  // 7. 下载阶段出错算缓存损坏，检查阶段出错不算，
+  // 但两者都不能静默。
   const during = runInstaller();
   during.listeners.downloading();
   during.listeners.error();
@@ -191,22 +191,22 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
         quiet.listeners.downloading();
         quiet.listeners.cached();
         await flush();
-        assert.match(quiet.nodes.status.textContent, /Installed/);
+        assert.match(quiet.nodes.status.textContent, /安装完成/);
       }
       quiet.listeners[event]();
       await flush();
       assert.equal(quiet.nodes.repair.hidden, true,
         event + ' ' + phase + ' download must not offer WebKit-data repair');
       assert.equal(quiet.nodes.cacheCorruptOverlay.hidden, true);
-      const expected = phase === 'after' ? /Installed/
-        : event === 'obsolete' ? /superseded/
-        : /could not be checked/;
+      const expected = phase === 'after' ? /安装完成/
+        : event === 'obsolete' ? /已被更新取代/
+        : /校验失败/;
       assert.match(quiet.nodes.status.textContent, expected,
         event + ' ' + phase + ' left the status as: ' + quiet.nodes.status.textContent);
     }
   }
 
-  // 8. Repair is offered but does nothing until confirmed.
+  // 8. 会提示修复，但用户确认前什么都不做。
   const silent = runInstaller();
   silent.listeners.error();
   silent.nodes.repair.onclick();
@@ -219,27 +219,27 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   repair.nodes.repair.onclick();
   await flush();
   assert.deepEqual(repair.requests, ['/clear-webkit-data']);
-  assert.match(repair.nodes.status.textContent, /cleared/);
+  assert.match(repair.nodes.status.textContent, /已清除/);
 
-  // 9. Without AppCache there is nothing to do and nothing is requested.
+  // 9. 没有 AppCache 就无事可做，也不发起任何请求。
   const absent = runInstaller({ noCache: true });
   assert.equal(absent.requests.length, 0);
-  assert.match(absent.nodes.status.textContent, /does not support/);
+  assert.match(absent.nodes.status.textContent, /不支持离线 AppCache/);
 
-  // 10. The pointer redirects only on a complete cache to the unified index.html.
+  // 10. 指针页只在缓存完整时才跳到统一的 index.html。
   for (const incomplete of [false, true]) {
     const pointer = setup('frontend/pointer/index.html', { incomplete, fw: '11.00' });
     await flush();
     assert.equal(pointer.target(), incomplete ? undefined : '/app/test-version/index.html');
-    if (incomplete) assert.match(pointer.nodes.status.textContent, /incomplete/);
+    if (incomplete) assert.match(pointer.nodes.status.textContent, /缓存不完整/);
   }
 
   const pUnsupported = setup('frontend/pointer/index.html', { fw: '2.50' });
   await flush();
   assert.equal(pUnsupported.target(), undefined);
-  assert.match(pUnsupported.nodes.status.textContent, /Unsupported/);
+  assert.match(pUnsupported.nodes.status.textContent, /不支持的固件/);
 
-  // Desktop preview testing via ?fw= query parameter:
+  // 通过 ?fw= 查询参数做桌面预览测试：
   const pDesk = setup('frontend/pointer/index.html', { ua: 'Mozilla/5.0', search: '?fw=11.00' });
   await flush();
   assert.equal(pDesk.target(), '/app/test-version/index.html?fw=11.00', '?fw=11.00 desktop preserves fw parameter');
@@ -247,7 +247,7 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
   const pDeskUnsupported = setup('frontend/pointer/index.html', { ua: 'Mozilla/5.0', search: '?fw=2.50' });
   await flush();
   assert.equal(pDeskUnsupported.target(), undefined, '?fw=2.50 desktop must not redirect');
-  assert.match(pDeskUnsupported.nodes.status.textContent, /Unsupported/);
+  assert.match(pDeskUnsupported.nodes.status.textContent, /不支持的固件/);
 
   console.log('Installer checks passed: cache events, marker, automatic caching, errors, repair and pointer.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

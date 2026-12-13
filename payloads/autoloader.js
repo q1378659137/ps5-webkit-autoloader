@@ -1,11 +1,11 @@
-// PS5 WebKit Autoloader: unified orchestrator.
+// PS5 WebKit Autoloader：统一编排器。
 //
-// 1. Checks if an ELF loader daemon is already listening on loopback port 9021.
-// 2. Checks if the process is already jailbroken (uid 0).
-// 3. If exploitation is needed, invokes Wobkot Relapse.
-// 4. Pre-fetches all needed assets before kernel exploit runs.
-// 5. Executes Wobkot Relapse via api.executePayload().
-// 6. Executes autoload.js to stage and stream the target ELF to elfldr on 9021.
+// 1. 先看回环 9021 端口上是不是已经有 ELF loader 守护进程在监听。
+// 2. 再看这个进程是不是已经提权（uid 0）。
+// 3. 需要利用时，按固件版本与网络状态，在 Poops 与 Wobkot Relapse 之间挑一个。
+// 4. 内核漏洞利用跑之前，先把要用的资源全部预取。
+// 5. 用 api.executePayload() 执行选中的漏洞利用。
+// 6. 执行 autoload.js，把目标 ELF 暂存并流式送到 9021 上的 elfldr。
 
 const NR = {
   SOCKET: 0x61,
@@ -23,7 +23,7 @@ async function isElfldrRunning(api) {
   try {
     const addr = api.p.malloc(16, 1);
     for (let i = 0; i < 16; i++) api.p.write1(addr.add32(i), 0);
-    // sockaddr_in: length 16, AF_INET (2), port 9021 (0x233d), 127.0.0.1
+    // sockaddr_in：长度 16、AF_INET(2)、端口 9021(0x233d)、127.0.0.1
     [16, 2, 0x23, 0x3d, 127, 0, 0, 1].forEach((v, i) => api.p.write1(addr.add32(i), v));
 
     const socket = await api.chain.syscall(NR.SOCKET, 2, 1, 0);
@@ -74,7 +74,7 @@ async function fetchText(primary, fallback) {
 return async function (api) {
   await api.log("[*] WebKit Autoloader initialized", "info");
 
-  // Step 1: Check if ELF loader is already running
+  // 第 1 步：看 ELF loader 是不是已经在跑
   const elfldrActive = await isElfldrRunning(api);
   if (elfldrActive) {
     await api.log("[+] ELF loader is already active on 127.0.0.1:9021. Skipping kernel exploit and autoload.", "success");
@@ -83,18 +83,18 @@ return async function (api) {
 
   await api.log("[*] No active ELF loader on 9021.", "info");
 
-  // Step 2: Check if already jailbroken
+  // 第 2 步：看是不是已经越狱
   const jb = await isJailbroken(api);
   if (jb) {
     await api.log("[+] Process is already jailbroken (uid 0). Skipping kernel exploit and autoload.", "success");
     return;
   }
 
-  // Step 3: Determine which exploit to run
+  // 第 3 步：决定跑哪个漏洞利用
   const choice = selectExploit(api);
   await api.log(`[*] Auto-dispatch: selected ${choice.file} (${choice.reason})`, "info");
 
-  // Step 4: Pre-fetch all needed resources BEFORE kernel exploit runs
+  // 第 4 步：内核漏洞利用跑之前，先把要用的资源全部取回来
   const exploitCode = await fetchText(choice.file, choice.fallback);
   const autoloadCode = await fetchText("payloads/autoload.js", "autoload.js");
 
@@ -108,12 +108,12 @@ return async function (api) {
     }
   } catch (e) {}
 
-  // Step 5: Run the selected exploit
+  // 第 5 步：运行选中的漏洞利用
   const exploitResult = await api.executePayload(exploitCode, choice.args || []);
   if (exploitResult && exploitResult.failed)
     throw new Error(choice.file + " failed; refusing to send the ELF payload");
 
-  // Step 6: Transfer the autoloader ELF payload
+  // 第 6 步：把 autoloader ELF 送过去
   await api.log(`[*] Staging and sending ${elfName}...`, "info");
   await api.executePayload(autoloadCode, [elfName, elfBytes]);
 };

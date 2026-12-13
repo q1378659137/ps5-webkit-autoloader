@@ -1,4 +1,4 @@
-# Native installer plus a standalone PC setup host.
+# 原生安装器，外加一个独立的 PC 版设置主机（standalone setup host）。
 PYTHON := python3
 LOADER ?= $(if $(wildcard third_party/ps5-webkit-remote-loader/installer/common/common.mk),third_party/ps5-webkit-remote-loader,../..)
 INSTALLER_COMMON := $(LOADER)/installer/common
@@ -14,7 +14,7 @@ LIBS := $(TARGET)/lib/libmicrohttpd.a -L$(TARGET)/lib -lpthread \
 SRCS := src/main.c src/http_server.c $(INSTALLER_COMMON_SRCS)
 ELF := installer.elf
 
-# One version per make invocation, including dirty-tree builds.
+# 每次 make 只算一次版本号，脏工作区构建也一样。
 ifndef BUILD_VERSION
 BUILD_VERSION := $(shell $(PYTHON) tools/gen_version.py --print)
 endif
@@ -24,9 +24,9 @@ ifndef BUILD_TITLE
 BUILD_TITLE := $(shell $(PYTHON) tools/gen_version.py --title)
 endif
 
-# Modular autoloader page carrying autoloader.js (selection orchestrator),
-# Wobkot Relapse, autoload.js, autoload.elf, and elfldr.elf.
-# All assets are cached individually via AppCache or served via HTTP.
+# 模块化 autoloader 页面，装着 autoloader.js（选择编排器）、
+# 选中的 Poops/Relapse 漏洞利用、autoload.js、autoload.elf 和 elfldr.elf。
+# 所有资产要么由 AppCache 逐个缓存，要么走 HTTP 提供。
 ELFLDR_TAG ?= $(shell git -C third_party/ps5-elfldr describe --tags --always 2>/dev/null || echo v0.27-b57d0e9)
 ELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf
 APP_PAGE := build/autoloader/index.html
@@ -40,7 +40,7 @@ PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags
 AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
 HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)
 
-# Optional cache-repair hardware test builds; use make clean all when changing.
+# 可选的缓存修复真机测试构建；改动后请用 make clean all。
 SIMULATE ?= 0
 ifneq ($(SIMULATE),0)
 CFLAGS += -DINSTALLER_SIMULATE_CACHE_CORRUPTION=$(SIMULATE)
@@ -61,7 +61,7 @@ test:
 	node tools/test_installer.js
 	node tools/test_selection_flow.js
 
-# Run on Linux or in the SDK container; PS5 services are stubbed.
+# 在 Linux 或 SDK 容器里跑；PS5 的服务都是桩。
 test-native:
 	$(PYTHON) $(LOADER)/tools/installer_common_test.py
 
@@ -77,8 +77,8 @@ $(INSTALLER_LOGO): assets/icon.svg
 payload-deps:
 	./tools/download_deps.sh
 
-# Modular autoloader page directory carrying autoloader.js first, the Wobkot
-# Relapse exploit second, and autoload.js/target ELF last.
+# 模块化 autoloader 页面目录：先放 autoloader.js，再放选中的
+# Poops/Relapse 漏洞利用，最后是 autoload.js 和目标 ELF。
 page: payload-deps
 	@mkdir -p build/autoloader
 	$(PYTHON) tools/build_modular_page.py \
@@ -104,7 +104,7 @@ $(ELF): registry icons $(SRCS) $(wildcard include/*.h) $(INSTALLER_COMMON_HEADER
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRCS) include/file_registry.c $(LIBS)
 	$(STRIP) $@
 
-# The setup host embeds the modular autoloader and installer ELF for PC serving.
+# setup host 会把模块化 autoloader 和安装器 ELF 内嵌进去，供 PC 端提供。
 host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
 	@mkdir -p build/host
 	$(PYTHON) tools/build_modular_page.py \

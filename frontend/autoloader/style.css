@@ -34,7 +34,7 @@ body {
 
 
 
-/* Loader UI: centered */
+/* 加载界面：居中 */
 #loader {
   position: relative;
   z-index: 10;
@@ -145,7 +145,7 @@ body {
   pointer-events: none;
 }
 
-/* Reuse the standalone runner's console inside the original log panel. */
+/* 在原日志面板里复用 standalone runner 的控制台。 */
 #console {
   width: 100%;
   height: auto;
@@ -168,7 +168,7 @@ body {
   #footer { font-size: 0.65rem; }
 }
 
-/* Optional grouped payload log section */
+/* 可选的 payload 日志分组区 */
 .luak1t-box {
   background: #05102a;
   border: 1px solid #1c3d73;
@@ -207,7 +207,7 @@ body {
   color: #e6edf3;
 }
 
-/* Minimal HUD */
+/* 极简 HUD */
 #hud {
   position: fixed;
   top: 14px;

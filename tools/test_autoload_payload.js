@@ -1,6 +1,6 @@
-// Local checks for the final payload: stage the ELF and hand it to elfldr.
-// The selected exploit starts elfldr directly, so this payload does not require a
-// separately published api.krw handle.
+// 对最后一段 payload 的本地检查：把 ELF 暂存好交给 elfldr。
+// 选中的漏洞利用会直接把 elfldr 起来，所以这段 payload 不需要
+// 另外发布的 api.krw 句柄。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -39,7 +39,7 @@ async function run(options = {}) {
       if (n === 0x62) {
         connections++;
         assert.deepEqual(Array.from({ length: 8 }, (_, i) => memory.get(b.low + i)), [16, 2, 0x23, 0x3d, 127, 0, 0, 1]);
-        // The exploit brings elfldr up; options.loaderFails makes it never listen.
+        // 漏洞利用会把 elfldr 起起来；options.loaderFails 让它永远不监听。
         return pointer(options.loaderFails ? -1 : 0);
       }
       if (n === 6) { closed++; return pointer(0); }
@@ -55,7 +55,7 @@ async function run(options = {}) {
     } },
   };
   if (!options.noBulk) {
-    // Mirrors remote-loader's Wobkot adapter: bulk copy limited to one memory window.
+    // 与 remote-loader 的 Wobkot 适配器一致：批量拷贝限制在一个内存窗口内。
     api.p.memoryWindowSize = 0x400;
     api.p.writeBytes = (p, source) => {
       assert(source.byteLength <= api.p.memoryWindowSize, 'bulk write exceeds the memory window');
@@ -83,7 +83,7 @@ async function run(options = {}) {
 }
 
 (async () => {
-  // The happy path: the whole ELF arrives intact, staged with window-sized bulk writes.
+  // 正常路径：整个 ELF 完整到达，按窗口大小分块暂存。
   const ok = await run();
   assert.ifError(ok.error);
   assert.deepEqual(ok.sent, [...ok.bytes]);
@@ -94,7 +94,7 @@ async function run(options = {}) {
   assert.deepEqual(ok.bulkWrites, [0x400, 0x400, 0x400, 0x400, 0x7], 'window-sized chunks plus the tail');
   assert.equal(ok.wordWrites, 0, 'no per-word writes when bulk copy is available');
 
-  // An API without writeBytes still stages the ELF word by word.
+  // 没有 writeBytes 的 API 仍会按字（4 字节）逐个暂存 ELF。
   const legacy = await run({ noBulk: true });
   assert.ifError(legacy.error);
   assert.deepEqual(legacy.sent, [...legacy.bytes]);
@@ -102,13 +102,13 @@ async function run(options = {}) {
   assert.equal(legacy.wordWrites, 0x401 + 3, 'word writes plus the byte tail');
   assert.equal(legacy.unmapped, 1);
 
-  // Custom named payload passed via payload args.
+  // 通过 payload 参数传入自定义名字的 payload。
   const custom = await run({ args: ['ps5-unified-autoloader-v0.1.6-e7093cd.elf'] });
   assert.ifError(custom.error);
   assert.deepEqual(custom.sent, [...custom.bytes]);
   assert.deepEqual(custom.events, ['ps5-unified-autoloader-v0.1.6-e7093cd.elf', 'map']);
 
-  // Input and mapping failures send nothing.
+  // 输入与映射失败时一个字节都不发。
   for (const options of [{ fetchFails: true }, { badElf: true }, { mmapFails: true }]) {
     const result = await run(options);
     assert(result.error, 'expected a failure for ' + JSON.stringify(options));
@@ -116,7 +116,7 @@ async function run(options = {}) {
     assert.equal(result.unmapped, 0);
   }
 
-  // Failures after the ELF is mapped must still clean up.
+  // ELF 映射之后的失败也必须清理干净。
   for (const options of [{ loaderFails: true }, { writeFails: true }]) {
     const result = await run(options);
     assert(result.error, 'expected a failure for ' + JSON.stringify(options));

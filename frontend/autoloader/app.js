@@ -1,5 +1,5 @@
-// Presentation only: runs through the standalone builder's awaited --js hook.
-// Keep the actual console, payloads and exploit in this document.
+// 只负责表现层：由 standalone 构建器的 --js 钩子执行。
+// 真正的控制台、payload 和漏洞利用仍留在本文档里。
 (function () {
   'use strict';
   var output = document.getElementById('console');
@@ -24,14 +24,14 @@
   var label = element('div', 'progressLabel', progress);
   var config = window.WKAL_PAGE || {};
   if (config.version) {
-    document.title = 'WebKit Autoloader v' + config.version + ' by PLK' +
-      (config.buildTime ? ' (built ' + config.buildTime + ')' : '');
+    document.title = 'WebKit Autoloader v' + config.version + '（PLK 构建' +
+      (config.buildTime ? '，' + config.buildTime + '）' : '');
   }
   var footer = element('div', 'footer', document.body);
   element('div', 'buildInfo', footer, 'WebKit Autoloader' +
-    (config.version ? ' v' + config.version : '') + ' by PLK' +
-    (config.buildTime ? ' (built ' + config.buildTime + ')' : ''));
-  var source = element('div', 'sourceInfo', footer, 'This project is free and open source: ');
+    (config.version ? ' v' + config.version : '') + '（PLK 构建' +
+    (config.buildTime ? '，' + config.buildTime + '）' : ''));
+  var source = element('div', 'sourceInfo', footer, '本项目免费开源：');
   var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');
   link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';
 
@@ -46,7 +46,7 @@
     progress.setAttribute('aria-valuetext', message);
     progress.setAttribute('data-state', state || 'running');
   }
-  update(0, 'Starting WebKit exploit...');
+  update(0, '正在启动 WebKit 漏洞利用…');
 
   function readLine(line) {
     var text = line.textContent || '';
@@ -54,42 +54,42 @@
     var summary = /queue finished: \d+\/\d+ completed, (\d+) failed/.exec(text);
     if (summary) {
       finished = true;
-      if (Number(summary[1]) !== 0) update(percent, 'Autoload failed. See the log above.', 'error');
-      else update(100, sent ? 'Autoload finished.' : 'Payloads finished.', 'done');
+      if (Number(summary[1]) !== 0) update(percent, '自动加载失败，请看上面的日志。', 'error');
+      else update(100, sent ? '自动加载完成。' : 'payload 已全部完成。', 'done');
       return;
     }
     if (/queue stopped:/.test(text)) {
       finished = true;
-      if (error) update(percent, 'Stopped. See the log above.', 'error');
+      if (error) update(percent, '已停止，请看上面的日志。', 'error');
       else if (/ELF loader is already accepting connections/.test(text))
-        update(100, 'ELF loader already running. Nothing to do.', 'done');
-      else update(percent, 'Stopped. See the log above.', 'stopped');
+        update(100, 'ELF 加载器已在运行，无需操作。', 'done');
+      else update(percent, '已停止，请看上面的日志。', 'stopped');
       return;
     }
     if (error) {
-      update(percent, 'An error occurred. See the log above.', 'error');
+      update(percent, '出错了，请看上面的日志。', 'error');
       return;
     }
     if (finished) return;
     if (/Autoload: sent \d+ bytes/.test(text)) {
       sent = true;
-      update(98, 'Finishing autoload...');
-    } else if (/Staging and sending|Autoload: staging/i.test(text)) update(95, 'Loading autoload payload...');
-    else if (/Wobkot Relapse completed|Created bin thread|kernel exploit complete, we are root/i.test(text)) update(90, 'ELF loader ready...');
-    else if (/Achieved jailbreak|ps9_stage4.*PASS/i.test(text)) update(80, 'Privileges ready...');
-    else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) update(65, 'Kernel read/write ready...');
-    else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) update(40, 'Starting kernel exploit...');
-    else if (/Wobkot userland ready|Achieved ROP/i.test(text)) update(30, 'WebKit ready...');
-    else if (/Achieved ARW/i.test(text)) update(20, 'Preparing WebKit...');
-    else if (/Starting Wobkot userland/i.test(text)) update(10, 'Starting WebKit exploit...');
+      update(98, '正在完成自动加载…');
+    } else if (/Staging and sending|Autoload: staging/i.test(text)) update(95, '正在加载 autoload payload…');
+    else if (/Wobkot Relapse completed|Created bin thread|kernel exploit complete, we are root/i.test(text)) update(90, 'ELF 加载器就绪…');
+    else if (/Achieved jailbreak|ps9_stage4.*PASS/i.test(text)) update(80, '权限就绪…');
+    else if (/Achieved (?:unrestricted kernel RW|kernel ARW)|ps8_stage3.*PASS/i.test(text)) update(65, '内核读写就绪…');
+    else if (/Wobkot Relapse|===RELAPSE===|kernel exploit starting/i.test(text)) update(40, '正在启动内核漏洞利用…');
+    else if (/Wobkot userland ready|Achieved ROP/i.test(text)) update(30, 'WebKit 就绪…');
+    else if (/Achieved ARW/i.test(text)) update(20, '正在准备 WebKit…');
+    else if (/Starting Wobkot userland/i.test(text)) update(10, '正在启动 WebKit 漏洞利用…');
     else {
       var stage = /\bSTAGE\s*([0-5])\b/i.exec(text);
-      if (stage) update(40 + Number(stage[1]) * 10, 'Running kernel exploit...');
+      if (stage) update(40 + Number(stage[1]) * 10, '正在运行内核漏洞利用…');
     }
   }
 
-  // Observe the native log instead of replacing writeLog or the module APIs.
-  // Process only changed lines, including in-place stage updates.
+  // 监听原生日志，而不是去替换 writeLog 或模块 API。
+  // 只处理有变化的行，包括原地刷新的阶段行。
   var observer = new MutationObserver(function (records) {
     var changed = [];
     function remember(node) {

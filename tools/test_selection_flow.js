@@ -1,10 +1,10 @@
-// The autoloader builds a single standalone index.html page carrying
-// payloads/autoloader.js as a unified orchestrator. At runtime:
-//   1. It probes 127.0.0.1:9021 for an active ELF loader.
-//   2. It probes if the process is already jailbroken (uid 0).
-//   3. If exploitation is needed, it invokes Wobkot Relapse.
-//   4. It dynamically executes the selected exploit via api.executePayload().
-//   5. It dynamically executes autoload.js to stream autoload.elf to elfldr.
+// autoloader 会构建一个单独的 standalone index.html 页面，里面装着
+// 作为统一编排器的 payloads/autoloader.js。运行时：
+//   1. 先探 127.0.0.1:9021 上有没有活着的 ELF loader。
+//   2. 再探这个进程是不是已经越狱（uid 0）。
+//   3. 需要利用时，调用 Wobkot Relapse。
+//   4. 用 api.executePayload() 动态执行选中的漏洞利用。
+//   5. 动态执行 autoload.js，把 autoload.elf 流式送给 elfldr。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -13,7 +13,7 @@ const FW = ['3.00', '3.10', '3.20', '4.00', '4.02', '4.03', '4.50', '4.51',
   '5.00', '5.02', '5.10', '5.50', '6.00', '6.72', '7.00', '7.61', '8.60', '9.00', '9.05', '9.60',
   '10.01', '11.00', '11.40', '12.00', '12.02', '12.70', '13.00', '13.60'];
 
-/* ---- installer page: frontend/installer-page/index.html ------------------- */
+/* ---- 安装器页：frontend/installer-page/index.html ------------------- */
 
 function loadPage(options) {
   const html = fs.readFileSync('frontend/installer-page/index.html', 'utf8');
@@ -73,7 +73,7 @@ function loadPage(options) {
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-/* ---- pointer page: frontend/pointer/index.html ----------------------------- */
+/* ---- 指针页：frontend/pointer/index.html ----------------------------- */
 
 function loadPointer(options) {
   const html = fs.readFileSync('frontend/pointer/index.html', 'utf8');
@@ -99,7 +99,7 @@ function loadPointer(options) {
   return { nodes, target: () => target };
 }
 
-/* ---- autoloader orchestrator: payloads/autoloader.js ----------------------- */
+/* ---- autoloader 编排器：payloads/autoloader.js ----------------------- */
 
 const autoloaderSrc = fs.readFileSync('payloads/autoloader.js', 'utf8');
 
@@ -113,8 +113,8 @@ function testSelectExploit() {
 }
 
 (async () => {
-  // 1. All Wobkot-supported firmwares start caching immediately on bare load without
-  //    requiring user interaction or manual selection.
+  // 1. 所有 Wobkot 支持的固件裸加载就开始缓存，不需要
+  //    用户交互或手动选择。
   for (const fw of FW) {
     const page = loadPage({ fw });
     assert(Object.keys(page.listeners).length > 0,
@@ -123,25 +123,25 @@ function testSelectExploit() {
     assert.equal(page.logRequests[0].path, '/logs?pos=0');
   }
 
-  // 2. Unsupported firmware refuses outright and signals /exit to the server.
+  // 2. 不支持的固件直接拒绝，并给服务端发 /exit。
   for (const deadFw of ['2.50', '14.00']) {
     const dead = loadPage({ fw: deadFw });
-    assert.match(dead.nodes.status.textContent, /Unsupported/);
+    assert.match(dead.nodes.status.textContent, /不支持的固件/);
     assert.equal(Object.keys(dead.listeners).length, 0, deadFw + ': unsupported firmware must not cache');
     assert(dead.requests.includes('/exit'), 'unsupported firmware must request /exit to stop the installer daemon');
   }
 
-  // 3. Cache completion finishes the installation and requests /install.
+  // 3. 缓存完成即完成安装，并请求 /install。
   for (const event of ['cached', 'noupdate', 'updateready']) {
     const page = loadPage({ fw: '11.00' });
     page.listeners[event]();
     await flush();
     assert.deepEqual(page.requests, ['/app/test-version/__complete__', '/install'],
       event + ': should install once the cache completes');
-    assert.match(page.nodes.status.textContent, /Installed/);
+    assert.match(page.nodes.status.textContent, /安装完成/);
   }
 
-  // 4. Pointer redirects directly to the single index.html on complete cache.
+  // 4. 缓存完整时指针页直接跳到那个唯一的 index.html。
   const pointer = loadPointer({ fw: '11.00' });
   await flush();
   assert.equal(pointer.target(), '/app/test-version/index.html');
@@ -154,20 +154,20 @@ function testSelectExploit() {
     const bad = loadPointer({ fw: badFw });
     await flush();
     assert.equal(bad.target(), undefined, badFw + ' must not redirect');
-    assert.match(bad.nodes.status.textContent, /Unsupported/);
+    assert.match(bad.nodes.status.textContent, /不支持的固件/);
   }
 
   const incomplete = loadPointer({ fw: '11.00', incomplete: true });
   await flush();
   assert.equal(incomplete.target(), undefined, 'Incomplete cache must not redirect');
-  assert.match(incomplete.nodes.status.textContent, /incomplete/);
+  assert.match(incomplete.nodes.status.textContent, /缓存不完整/);
 
-  // 5. Automatic exploit dispatch uses Wobkot Relapse.
+  // 5. 自动派发漏洞利用时用 Wobkot Relapse。
   const choice = testSelectExploit();
   assert.equal(choice.file, 'payloads/relapse.js');
   assert.deepEqual([...choice.args], []);
 
-  // 6. Test the orchestrator execution flow in payloads/autoloader.js
+  // 6. 测 payloads/autoloader.js 里编排器的执行流程
   const AsyncFunction = (async function () {}).constructor;
   const runner = new AsyncFunction('api', autoloaderSrc);
 
@@ -204,7 +204,7 @@ function testSelectExploit() {
     };
   }
 
-  // Flow A: ELF loader already running on 9021 -> skips exploit and autoload
+  // 流程 A：9021 上已有 ELF loader → 跳过漏洞利用与 autoload
   {
     const api = makeMockApi({ elfldrRunning: true });
     const run = await runner(api);
@@ -213,7 +213,7 @@ function testSelectExploit() {
     assert(api.logs.some(l => l.msg.includes('ELF loader is already active')));
   }
 
-  // Flow B: Process is already root / jailbroken -> skips exploit and autoload
+  // 流程 B：进程已经是 root / 已越狱 → 跳过漏洞利用与 autoload
   {
     const api = makeMockApi({ elfldrRunning: false, jailbroken: true });
     const run = await runner(api);
@@ -222,10 +222,10 @@ function testSelectExploit() {
     assert(api.logs.some(l => l.msg.includes('Process is already jailbroken')));
   }
 
-  // Flow C: Neither -> executes Relapse, then autoload.js.
+  // 流程 C：两者都不满足 → 先跑 Relapse，再跑 autoload.js。
   {
     const api = makeMockApi({ elfldrRunning: false, jailbroken: false });
-    // Mock global fetch for embedded files
+    // 给内嵌文件 mock 全局 fetch
     const origFetch = globalThis.fetch;
     globalThis.fetch = async (url) => ({
       ok: true,
@@ -244,7 +244,7 @@ function testSelectExploit() {
     }
   }
 
-  // A failed kernel exploit must leave autoload.js last and unexecuted.
+  // 内核利用失败时，autoload.js 必须仍然是最后一个且没被执行。
   {
     const api = makeMockApi({ elfldrRunning: false, jailbroken: false, exploitFails: true });
     const originalFetch = globalThis.fetch;
@@ -259,17 +259,17 @@ function testSelectExploit() {
     }
   }
 
-  // 7. Modular AppCache build architecture:
+  // 7. 模块化 AppCache 的构建结构：
   const makefile = fs.readFileSync('Makefile', 'utf8');
   assert(makefile.includes('build/autoloader'),
     'Makefile must stage the modular autoloader');
   assert(!makefile.includes('build/autoloader/$$chain.html'),
     'Makefile should not build separate chain pages');
 
-  // Generated frontend/dist may belong to an older build. The modular staging
-  // test constructs a clean tree and verifies the Wobkot Relapse asset.
+  // 生成的 frontend/dist 可能来自旧构建。模块化暂存
+  // 测试会构造干净的树，并校验 Wobkot Relapse 资产。
 
-  // 8. The server holds no selection state and gates manifest per request:
+  // 8. 服务端不保存选择状态，每次请求都动态决定 manifest：
   const httpServer = fs.readFileSync('src/http_server.c', 'utf8');
   for (const gone of ['selected_exploit', 'active_exploit', '# selected exploit']) {
     assert(!httpServer.includes(gone), 'src/http_server.c still references ' + gone);
